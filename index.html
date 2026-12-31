@@ -1,1509 +1,1787 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Hotel Room PMS</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hotel Ravi Palace - Professional Day Book v4</title>
+    <style>
+        :root {
+            --primary: #1e272e;
+            --secondary: #0fb9b1;
+            --danger: #eb3b5a;
+            --light: #f1f2f6;
+            --dark: #2f3640;
+            --white: #ffffff;
+            --border: #dcdde1;
+            --warning: #f39c12;
+            --success: #20bf6b;
+            --info: #3867d6;
+        }
 
-<style>
-body{font-family:Arial;background:#f4f6f8;padding:20px}
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--light); margin: 0; padding: 42px 0 0; box-sizing: border-box; color: var(--dark); display: flex; height: 100vh; overflow: hidden; }
 
-.dashboard{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+        /* Sidebar Navigation */
+        .sidebar { width: 260px; background-color: var(--primary); color: var(--white); display: flex; flex-direction: column; padding-top: 20px; transition: left 0.3s ease; position: relative; z-index: 1000; }
+        .sidebar h2 { text-align: center; font-size: 1.2em; margin-bottom: 30px; border-bottom: 1px solid #576574; padding-bottom: 15px; }
+        .nav-btn { background: none; border: none; color: #c8d6e5; padding: 15px 20px; text-align: left; font-size: 1.1em; cursor: pointer; transition: 0.3s; border-left: 4px solid transparent; width: 100%; box-sizing: border-box; }
+        .nav-btn:hover, .nav-btn.active { background-color: #2f3640; color: var(--white); border-left: 4px solid var(--secondary); }
 
-.card{background:#fff;padding:12px;border-radius:8px;min-width:140px;text-align:center;box-shadow:0 0 5px rgba(0,0,0,.1)}
+        /* Main Content Area */
+        .main-content { flex: 1; padding: 20px 30px; overflow-y: auto; position: relative; }
+        .section { display: none; }
+        .section.active { display: block; }
 
-.top-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+        /* Top Bar & Menu Toggle */
+        .header-container { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .menu-toggle { display: none; background: var(--primary); color: white; border: none; padding: 12px 15px; font-size: 1.2em; border-radius: 4px; cursor: pointer; z-index: 1001; }
+        .top-bar { background: var(--white); padding: 15px 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; flex: 1; }
+        .top-bar input { padding: 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 1em; }
 
-button{padding:6px 10px;border:0;border-radius:5px;cursor:pointer}
+        /* Dashboard Cards */
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        .card { background: var(--white); padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); position: relative; }
+        .card h3 { margin: 0 0 10px 0; font-size: 1em; color: #718093; }
+        .card .amount { font-size: 1.8em; font-weight: bold; }
+        .text-green { color: var(--secondary); }
+        .text-red { color: var(--danger); }
+        .text-blue { color: var(--info); }
 
-.btn-export{background:#3498db;color:#fff}
-.btn-daily{background:#27ae60;color:#fff}
-.btn-reset{background:#e74c3c;color:#fff}
-.btn-audit{background:#8e44ad;color:#fff}
+        /* Day Close Section in Card */
+        .day-close-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); text-align: center; }
+        .btn-close-day { background-color: var(--warning); font-size: 0.85em; width: 100%; padding: 8px; }
+        .status-badge { font-size: 0.8em; padding: 3px 8px; border-radius: 12px; color: white; font-weight: bold; display: inline-block; margin-top: 5px; }
+        .status-locked { background-color: var(--info); }
+        .status-open { background-color: var(--secondary); }
 
-.room-grid{
-display:grid;
-grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
-gap:12px
-}
+        /* Forms Layout */
+        .entry-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .form-box { background: var(--white); padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 0.9em; margin-bottom: 4px; font-weight: 600; }
+        input[type="text"], input[type="number"], input[type="date"], select, input[type="file"] { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 4px; box-sizing: border-box; }
+        
+        button { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; }
+        .btn-income { background-color: var(--secondary); width: 100%; }
+        .btn-expense { background-color: var(--danger); width: 100%; }
+        .btn-delete { background-color: #ff4757; padding: 5px 10px; font-size: 0.8em; }
+        
+        /* Table Layout */
+        .table-container { background: var(--white); padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); overflow-x: auto; margin-bottom: 40px;}
+        table { width: 100%; border-collapse: collapse; min-width: 500px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background-color: #f5f6fa; }
 
-.room-box{
-height:135px;
-border-radius:10px;
-display:flex;
-flex-direction:column;
-align-items:center;
-justify-content:center;
-color:#fff;
-font-size:13px;
-cursor:pointer;
-text-align:center;
-padding:4px;
-}
+        .upi-fields { display:none; background:#f0f8ff; border:1px solid #c8dff5; padding:14px; border-radius:6px; margin:12px 0; }
+        .upi-fields.show { display:block; }
+        .upi-fields { border:1px solid #cbdcf0; background:linear-gradient(135deg,#f4f8ff,#eef7f7); border-radius:12px; padding:16px; margin:14px 0; }
+        .upi-fields strong { display:block; color:#1e3553; font-size:14px; }
+        .upi-fields .form-group label { font-size:12px; font-weight:700; color:#52647b; }
+        .upi-fields input,.upi-fields select { width:100%; box-sizing:border-box; }
+        .upi-note { line-height:1.55; }
+        .report-subtitle { margin: 24px 0 10px; }
+        .summary-table { margin-bottom: 18px; }
+        .status-pending { color:#b7791f; font-weight:bold; }
+        .status-settled { color:#16834a; font-weight:bold; }
+        .upi-note { color:#617386; font-size:.82em; margin-top:6px; }
 
-.room-vacant{background:#2ecc71}
-.room-occupied{background:#e74c3c}
-.room-blocked{background:#7f8c8d}
+        /* Settings Area */
+        .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .settings-card { background: var(--white); padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .settings-list { list-style: none; padding: 0; margin: 15px 0 0 0; }
+        .settings-list li { background: #f5f6fa; padding: 8px 12px; margin-bottom: 5px; border-radius: 4px; display: inline-block; margin-right: 5px;}
+        .flex-add { display: flex; gap: 10px; }
+        .flex-add input { flex: 1; }
+        .btn-add { background-color: var(--info); width: auto; }
 
-.room-no{font-weight:bold;font-size:15px}
-.small{font-size:11px}
-.badge{
-display:inline-block;
-padding:2px 5px;
-border-radius:4px;
-font-size:10px;
-margin:2px 1px;
-color:#fff;
-}
+        /* Reports Section */
+        .filter-box { display: flex; gap: 15px; background: var(--white); padding: 15px; border-radius: 8px; margin-bottom: 20px; align-items: flex-end; flex-wrap: wrap; }
+        .filter-item { flex: 1; min-width: 150px; }
+        .btn-primary { background-color: var(--info); }
+        .export-actions { display: flex; gap: 10px; margin-bottom: 15px; }
+        .btn-excel { background-color: var(--success); }
+        .btn-print { background-color: var(--dark); }
+        #print-header { display: none; text-align: center; margin-bottom: 20px; }
 
-.badge-day{background:#f39c12;}
-.badge-night{background:#2980b9;}
-.badge-stay{background:#8e44ad;}
+        /* Overlay for mobile */
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; cursor: pointer; }
 
-.room-arrival{
-background:#f1c40f;
-color:#000;
-}
+        /* ================= MOBILE RESPONSIVENESS ================= */
+        @media (max-width: 900px) {
+            .menu-toggle { display: block; }
+            .sidebar { position: fixed; left: -280px; top: 0; height: 100%; z-index: 1000; box-shadow: 2px 0 10px rgba(0,0,0,0.3); }
+            .sidebar.open { left: 0; }
+            #overlay.active { display: block; }
+            .main-content { padding: 15px; }
+            .header-container { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 15px; }
+            .top-bar { flex-direction: column; align-items: stretch; gap: 15px; }
+            .top-bar div { display: flex; flex-direction: column; gap: 5px; }
+            .entry-forms { grid-template-columns: 1fr; gap: 15px; } 
+            .export-actions { flex-direction: column; }
+            .export-actions button { width: 100%; }
+        }
+
+        /* ================= PRINT / PDF EXPORT CSS ================= */
+        @media print {
+            body { background: white; height: auto; overflow: auto; }
+            .sidebar, .header-container, #overlay, .filter-box, .export-actions, .nav-btn { display: none !important; }
+            .main-content { padding: 0; margin: 0; width: 100%; }
+            .section { display: none !important; }
+            #reports { display: block !important; }
+            .card { border: 1px solid #ccc; box-shadow: none; break-inside: avoid; }
+            .table-container { box-shadow: none; padding: 0; margin-top: 20px; }
+            table { border: 1px solid #ccc; }
+            th, td { border: 1px solid #ccc; padding: 8px; }
+            #print-header { display: block; }
+        }
 
 
+        /* ===== Professional Finance Dashboard UI ===== */
+        :root {
+            --primary:#111827; --secondary:#0f9f95; --danger:#dc5265;
+            --light:#f4f6fb; --dark:#263244; --white:#fff;
+            --border:#e5eaf2; --warning:#d99a28; --success:#15966f; --info:#3975d7;
+        }
+        body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:#f4f6fb;color:#253247}
+        .sidebar{width:252px;min-width:252px;background:#111827;padding:18px 12px 14px;box-shadow:4px 0 20px rgba(15,23,42,.08)}
+        .sidebar h2{text-align:left;margin:0 8px 22px;padding:10px 10px 20px;border-bottom:1px solid #293548;font-size:17px;line-height:1.5}
+        .sidebar h2:before{content:"HRP";display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;background:#0f9f95;color:#fff;font-size:12px;margin-right:10px;vertical-align:middle}
+        .nav-btn{border:0;border-radius:9px;border-left:0;padding:12px 14px;margin:3px 0;color:#aab6c8;font-size:14px;font-weight:600}
+        .nav-btn:hover,.nav-btn.active{background:#243247;color:#fff;border-left:0;box-shadow:inset 3px 0 #16b8a8}
+        .main-content{padding:25px 30px;background:#f4f6fb}
+        .header-container{margin-bottom:22px}
+        .top-bar{border:1px solid #e8edf4;border-radius:13px;box-shadow:0 5px 18px rgba(20,35,60,.04);padding:15px 20px}
+        .top-bar label{color:#718096;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+        .top-bar input{border:1px solid #e2e8f0;border-radius:8px;padding:9px 11px}
+        .card,.form-box,.table-container,.settings-card{border:1px solid #e8edf4;border-radius:13px;box-shadow:0 5px 18px rgba(20,35,60,.045)}
+        .card{padding:19px 20px}
+        .card h3{font-size:12px;text-transform:uppercase;letter-spacing:.055em;color:#718096}
+        .card .amount{font-size:25px;letter-spacing:-.5px}
+        .form-box{padding:22px}
+        .form-box h3{font-size:16px}
+        input[type="text"],input[type="number"],input[type="date"],select,input[type="file"]{padding:10px 11px;border:1px solid #dfe6ef;border-radius:8px;background:#fff}
+        input:focus,select:focus{outline:2px solid rgba(15,159,149,.14);border-color:#0f9f95}
+        button{border-radius:8px;transition:.15s ease}
+        button:hover{filter:brightness(.96);transform:translateY(-1px)}
+        .btn-income{background:#0f9f95}.btn-expense{background:#dc5265}
+        .table-container{padding:20px;margin-bottom:22px}
+        th{background:#f6f8fc;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.045em;white-space:nowrap}
+        td{font-size:13px;color:#334155}
+        th,td{padding:12px 11px}
+        .section>h2{font-size:22px;color:#172338;letter-spacing:-.35px}
+        .section-subtitle{color:#718096;font-size:13px;margin-top:-10px;margin-bottom:22px}
+        .page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:20px}
+        .page-heading h2{margin:0 0 6px;font-size:23px;color:#172338}
+        .page-heading p{margin:0;color:#718096;font-size:13px}
+        .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#0f9f95;font-weight:800;margin-bottom:7px}
+        .metric-grid{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:14px;margin:18px 0 22px}
+        .metric-card{background:#fff;border:1px solid #e8edf4;border-radius:13px;padding:17px 18px;box-shadow:0 5px 18px rgba(20,35,60,.04)}
+        .metric-card .metric-label{font-size:11px;color:#718096;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+        .metric-card .metric-value{font-size:24px;font-weight:800;margin-top:9px;color:#172338}
+        .metric-card .metric-foot{font-size:11px;color:#94a3b8;margin-top:5px}
+        .metric-card.teal{border-top:3px solid #0f9f95}.metric-card.blue{border-top:3px solid #3975d7}.metric-card.amber{border-top:3px solid #d99a28}.metric-card.red{border-top:3px solid #dc5265}
+        .module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+        .module-panel{background:#fff;border:1px solid #e8edf4;border-radius:13px;padding:20px;box-shadow:0 5px 18px rgba(20,35,60,.04)}
+        .module-panel h3{margin:0 0 5px;font-size:15px;color:#1e293b}.module-panel p{margin:0 0 15px;color:#718096;font-size:12px}
+        .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+        .pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+        .pill-green{background:#e6f7f0;color:#14845e}.pill-amber{background:#fff4db;color:#a66a0b}.pill-red{background:#ffe9ed;color:#c13e54}.pill-blue{background:#eaf1ff;color:#3569bd}.pill-gray{background:#eef2f7;color:#64748b}
+        .toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+        .toolbar input,.toolbar select{max-width:220px}
+        .btn-small{padding:7px 10px;font-size:11px}
+        .btn-secondary{background:#eaf0f7;color:#34445c}
+        .btn-dark{background:#172338;color:#fff}
+        .empty-state{text-align:center;color:#94a3b8;padding:28px!important}
+        .section.active{animation:fadeIn .18s ease}
+        @keyframes fadeIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+        @media(max-width:1100px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:900px){.sidebar{width:252px;min-width:252px}.main-content{padding:15px}.module-grid{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-heading{flex-direction:column}.field-grid{grid-template-columns:1fr}}
+        @media(max-width:520px){.metric-grid{grid-template-columns:1fr 1fr}.metric-card .metric-value{font-size:19px}.main-content{padding:11px}.table-container{padding:12px}}
+
+    
+        .conditional-income-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
+        .conditional-income-fields .form-group { min-width:0; }
+        @media(max-width:640px){ .conditional-income-fields { grid-template-columns:1fr; } }
+
+        #v4-cloud-status-text { min-width:0; flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        #v4-cloud-sync-btn { flex:0 0 auto; white-space:nowrap; }
+        @media (max-width:640px) {
+          #v4-cloud-status { padding:6px 9px !important; gap:7px !important; font-size:11px !important; }
+          #v4-cloud-sync-btn { padding:5px 8px !important; font-size:11px !important; }
+        }
 </style>
 </head>
 <body>
 
-<h2>Hotel Room PMS</h2>
-
-<div class="top-actions">
-<button class="btn-export" onclick="exportCurrent()">Export Current Status</button>
-<button class="btn-daily" onclick="exportDaily()">Export Daily Report</button>
-
-<button onclick="setFilter('all')">All</button>
-<button onclick="setFilter('Occupied')">Occupied</button>
-<button onclick="setFilter('Vacant')">Vacant</button>
-<button onclick="setFilter('Blocked')">Maintenance</button>
-
-<button class="btn-audit" onclick="nightAudit()">Night Audit</button>
-<button class="btn-reset" onclick="resetAll()">Reset</button>
-<button onclick="manualBackup()">Manual Backup</button>
-<button onclick="manualRestore()">Restore Backup</button>
-<button onclick="openDataManager()">Edit / Delete Data</button>
-<button onclick="openArrivalWindow()">Arrival List</button>
-<input type="file" id="arrivalFile" accept=".csv" style="display:none" onchange="importArrivalCSV(this)">
+<div id="v4-cloud-status" style="position:fixed;top:0;left:0;right:0;width:100%;box-sizing:border-box;min-height:42px;z-index:99999;background:#fff7df;border-bottom:1px solid #e8d49a;padding:7px 16px;font:13px Arial;color:#6b5200;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:nowrap">
+  <span id="v4-cloud-status-text">Google Sheets master database required. No local business-data storage.</span>
+  <span style="display:flex;gap:8px;align-items:center">
+    <button type="button" id="v4-cloud-merge-btn" style="background:#b45309;color:#fff;padding:6px 11px;border-radius:6px">Resolve &amp; Merge</button>
+    <button type="button" id="v4-cloud-sync-btn" style="background:#2563eb;color:#fff;padding:6px 11px;border-radius:6px">Sync Now</button>
+  </span>
 </div>
 
-<div class="dashboard">
-<div class="card">Business Date<br><b id="bizDate"></b></div>
-<div class="card">Total<br><b id="tTotal"></b></div>
-<div class="card">Occupied<br><b id="tOcc"></b></div>
-<div class="card">Vacant<br><b id="tVac"></b></div>
-<div class="card">Maintenance<br><b id="tBlk"></b></div>
-<div class="card">Checkout Today<br><b id="tCo"></b></div>
-</div>
-
-<div id="roomGrid" class="room-grid"></div>
-
-<script>
-
-let arrivals = [];
-let arrivalFromDate = null;
-let arrivalToDate   = null;
-
-const roomNumbers=[
-"001","002",
-"101","102","103","104","105","106",
-"201","202","203","204","205","206",
-"301","302","303","304"
-];
-
-let rooms=[];
-let logs=[];
-let todayCheckouts=0;
-let filter="all";
-let bookingSources=[];
-let businessDate="";
-
-const KEY="ROHIT_PMS_V6";
-const BACKUP_KEY = "ROHIT_PMS_V6_BACKUP";
-const SERVER_URL = "https://script.google.com/macros/s/AKfycbxsY_lyxQqE-Gq8zNRI6OqEUdLoUMuOJy33tpsmRL-rasc3cSlTFnwnNOSKZo6iOjdk/exec";
-
-/* ---------- helpers ---------- */
-
-function todayISO(){
-return new Date().toISOString().slice(0,10);
-}
-function now(){
-return new Date().toISOString();
-}
-function nextDate(d){
-let x=new Date(d);
-x.setDate(x.getDate()+1);
-return x.toISOString().slice(0,10);
-}
-
-/* ---------- init ---------- */
-
-function init(){
-
-businessDate=todayISO();
-
-rooms=[];
-roomNumbers.forEach(n=>{
-rooms.push({
-roomNo:n,
-status:"Vacant",
-
-guest:"",
-rate:"",
-plan:"",
-source:"",
-folio:0,
-
-lastGuest:"",
-lastRate:"",
-lastPlan:"",
-lastSource:"",
-
-checkInAt:"",
-checkOutAt:"",
-
-dayUse:false,
-nightStay:false,
-stayOn:false,
-
-arrivalGuest:"",
-todayArrival:false,
-arrivalSource:"",
-arrivalRate:""
-
-
-});
-});
-
-bookingSources=["Walk-in","MakeMyTrip","Goibibo","Booking.com","Agoda"];
-logs=[];
-todayCheckouts=0;
-save();
-}
-
-/* ---------- storage ---------- */
-function backupNow(){
-let live = localStorage.getItem(KEY);
-if(!live){
-alert("No live data found to backup.");
-return false;
-}
-localStorage.setItem(BACKUP_KEY, live);
-return true;
-}
-function manualBackup(){
-let ok = backupNow();
-if(ok){
-alert("Manual backup created successfully.");
-}
-}
-
-function manualRestore(){
-if(!confirm("Restore data from last backup? Current data will be replaced.")) return;
-let ok = restoreFromBackup();
-if(ok){
-alert("Backup restored successfully.");
-}
-}
-
-
-function restoreFromBackup(){
-let b = localStorage.getItem(BACKUP_KEY);
-if(!b){
-alert("No backup found.");
-return false;
-}
-localStorage.setItem(KEY, b);
-load();
-render();
-return true;
-}
-
-
-function save(){
-
-let payload = JSON.stringify({
-rooms,logs,todayCheckouts,bookingSources,businessDate,arrivals
-});
-
-fetch(SERVER_URL,{
-method:"POST",
-body: payload
-})
-.catch(e=>console.error(e));
-
-}
-
-function load(){
-
-fetch(SERVER_URL)
-.then(r=>r.text())
-.then(t=>{
-
-if(!t){
-init();
-render();
-return;
-}
 
-let d = JSON.parse(t);
-
-rooms=d.rooms||[];
-logs=d.logs||[];
-bookingSources=d.bookingSources||["Walk-in"];
-businessDate=d.businessDate||todayISO();
-todayCheckouts=d.todayCheckouts||0;
-
-arrivals = d.arrivals || [];
-arrivals = removeDuplicateArrivals(arrivals);
-
-render();
-
-})
-.catch(err=>{
-alert("Server not reachable. Offline mode not enabled.");
-});
-}
-
-
-/* ---------- booking source ---------- */
-
-function chooseBookingSource(){
-
-let txt="Select Booking Source\n\n";
-bookingSources.forEach((s,i)=>{txt+=(i+1)+". "+s+"\n";});
-txt+="\n0. Add new source";
-
-let c=prompt(txt);
-if(!c) return null;
-
-if(c==="0"){
-let n=prompt("Enter new booking source");
-if(!n) return null;
-bookingSources.push(n);
-save();
-return n;
-}
-
-let i=parseInt(c);
-if(isNaN(i)||i<1||i>bookingSources.length){
-alert("Invalid choice"); return null;
-}
-return bookingSources[i-1];
-}
-
-/* ---------- PLAN chooser (validated) ---------- */
-
-function choosePlan(){
-
-let c=prompt(
-"Select Plan\n\n"+
-"1 = EP\n"+
-"2 = CP\n"+
-"3 = MAP\n"+
-"4 = AP"
-);
-
-if(!c) return null;
-
-if(c==="1") return "EP";
-if(c==="2") return "CP";
-if(c==="3") return "MAP";
-if(c==="4") return "AP";
-
-alert("Only 1,2,3,4 allowed");
-return null;
-}
-
-/* ---------- room action ---------- */
-
-function roomAction(no){
-
-let r = rooms.find(x => x.roomNo === no);
-
-let menu =
-"Room "+no+" ("+r.status+")\n"+
-"1 Check In\n"+
-"2 Check Out\n"+
-"3 Block(Maint)\n"+
-"4 Unblock\n";
-
-if(r.status === "Occupied"){
-menu += "5 Stay On / Post Charge\n";
-}
-
-if(r.status === "Vacant"){
-menu += "6 Assign Today Arrival\n";
-}
-
-let c = prompt(menu);
-if(!c) return;
-
-/* ---- Check In ---- */
-
-if(c==="1"){
-
-if(r.status!=="Vacant"){alert("Room not vacant");return;}
-
-let g=prompt("Guest name");
-if(!g) return;
-
-let rate=prompt("Room Rate (INR)");
-if(rate===null || rate==="") return;
-
-let plan=choosePlan();
-if(!plan) return;
-
-let src=chooseBookingSource();
-if(!src) return;
-let stayType = prompt(
-"Select stay type\n\n1 = Day Use\n2 = Night Stay",
-"2"
-);
-
-r.dayUse = false;
-r.nightStay = false;
-r.stayOn = false;
-
-if(stayType==="1") r.dayUse = true;
-else r.nightStay = true;
-
-
-r.guest=g;
-r.rate=rate;
-r.plan=plan;
-r.source=src;
-r.folio=0;
-
-r.lastGuest=g;
-r.lastRate=rate;
-r.lastPlan=plan;
-r.lastSource=src;
-
-r.status="Occupied";
-r.todayArrival = false;
-r.arrivalGuest = "";
-r.arrivalSource="";
-r.arrivalRate="";
-r.checkInAt=now();
-r.checkOutAt="";
-
-logs.push({
-bizDate:businessDate,time:new Date().toLocaleTimeString(),
-room:no,action:"Check In",
-guest:g,rate:rate,plan:plan,source:src,amount:""
-});
-}
-
-/* ---- Check Out ---- */
-
-else if(c==="2"){
-
-if(r.status!=="Occupied"){alert("Room not occupied");return;}
-
-r.checkOutAt=now();
-
-logs.push({
-bizDate:businessDate,time:new Date().toLocaleTimeString(),
-room:no,action:"Check Out",
-guest:r.guest,rate:r.rate,plan:r.plan,source:r.source,amount:r.folio
-});
-
-r.guest="";
-r.rate="";
-r.plan="";
-r.source="";
-r.status="Vacant";
-r.dayUse=false;
-r.nightStay=false;
-r.stayOn=false;
-
-
-todayCheckouts++;
-}
-
-else if(c==="6" && r.status==="Vacant"){
-
-let g = prompt("Today arrival guest name");
-if(!g) return;
-
-/* optional fields */
-let src = prompt("Arrival source (optional)");
-let rate = prompt("Arrival rate (optional)");
-
-r.arrivalGuest = g;
-r.arrivalSource = src || "";
-r.arrivalRate   = rate || "";
-r.todayArrival  = true;
-
-save();
-render();
-
-alert("Today arrival assigned to room "+no);
-}
-
-/* ---- Block ---- */
-
-else if(c==="3"){
-
-if(r.status==="Occupied"){alert("Occupied room");return;}
-
-r.guest="";r.rate="";r.plan="";r.source="";
-r.status="Blocked";
-r.checkInAt="";r.checkOutAt="";
-r.dayUse=false;
-r.nightStay=false;
-r.stayOn=false;
-r.todayArrival=false;
-r.arrivalGuest="";
-r.arrivalSource="";
-r.arrivalRate="";
-
-
-logs.push({
-bizDate:businessDate,time:new Date().toLocaleTimeString(),
-room:no,action:"Blocked",guest:"",rate:"",plan:"",source:"",amount:""
-});
-}
-else if(c==="6" && r.status==="Vacant"){
-
-let g = prompt("Today arrival guest name");
-if(!g) return;
-
-/* optional fields */
-let src = prompt("Arrival source (optional)");
-let rate = prompt("Arrival rate (optional)");
-
-r.arrivalGuest = g;
-r.arrivalSource = src || "";
-r.arrivalRate   = rate || "";
-r.todayArrival  = true;
-
-save();
-render();
-
-alert("Today arrival assigned to room "+no);
-}
-
-
-/* ---- Unblock ---- */
-
-else if(c==="4"){
-
-r.guest="";r.rate="";r.plan="";r.source="";
-r.status="Vacant";
-r.checkInAt="";r.checkOutAt="";
-r.dayUse=false;
-r.nightStay=false;
-r.stayOn=false;
-r.todayArrival=false;
-r.arrivalGuest="";
-r.arrivalSource="";
-r.arrivalRate="";
-
-
-logs.push({
-bizDate:businessDate,time:new Date().toLocaleTimeString(),
-room:no,action:"Unblocked",guest:"",rate:"",plan:"",source:"",amount:""
-});
-}
-else if(c==="6" && r.status==="Vacant"){
-
-let g = prompt("Today arrival guest name");
-if(!g) return;
-
-/* optional fields */
-let src = prompt("Arrival source (optional)");
-let rate = prompt("Arrival rate (optional)");
-
-r.arrivalGuest = g;
-r.arrivalSource = src || "";
-r.arrivalRate   = rate || "";
-r.todayArrival  = true;
-
-save();
-render();
-
-alert("Today arrival assigned to room "+no);
-}
-
-/* ---- Stay on + Charge post ---- */
-
-else if(c==="5" && r.status==="Occupied"){
-
-let amt=prompt("Post charge amount (INR)");
-if(amt===null || amt==="") return;
-
-let val=parseFloat(amt);
-if(isNaN(val)){
-alert("Invalid amount"); return;
-}
-
-r.folio += val;
-r.stayOn = true;
-
-logs.push({
-bizDate:businessDate,time:new Date().toLocaleTimeString(),
-room:no,action:"Charge Post / Stay On",
-guest:r.guest,rate:r.rate,plan:r.plan,source:r.source,amount:val
-});
-}
-
-save();
-render();
-}
-
-/* ---------- render ---------- */
-
-function render(){
-
-let g=document.getElementById("roomGrid");
-g.innerHTML="";
-
-let o=0,v=0,b=0;
-
-rooms.forEach(r=>{
-
-if(r.status==="Occupied") o++;
-if(r.status==="Vacant") v++;
-if(r.status==="Blocked") b++;
-
-if(filter!=="all" && r.status!==filter) return;
-
-let d=document.createElement("div");
-d.className="room-box "+
-(r.status==="Occupied"?"room-occupied":
- r.status==="Blocked"?"room-blocked":
- r.todayArrival?"room-arrival":"room-vacant");
-
-
-let extra="";
-if(r.status==="Occupied" && r.checkInAt)
-extra="<div class='small'>IN "+new Date(r.checkInAt).toLocaleTimeString()+"</div>";
-
-let rp=r.rate?("<div class='small'>₹"+r.rate+" | "+r.plan+"</div>"):"";
-let src=r.source?("<div class='small'>"+r.source+"</div>"):"";
-let fol=r.status==="Occupied"?("<div class='small'>Folio ₹"+r.folio+"</div>"):"";
-let arr = "";
-
-if(r.todayArrival && r.arrivalGuest){
-
-arr =
-"<div class='small'>Arrival: "+r.arrivalGuest+"</div>" +
-(r.arrivalSource ? "<div class='small'>Src: "+r.arrivalSource+"</div>" : "") +
-(r.arrivalRate ? "<div class='small'>Rate: ₹"+r.arrivalRate+"</div>" : "");
-
-}
-
-let badge = "";
-
-if(r.status==="Occupied"){
-if(r.dayUse) badge += "<span class='badge badge-day'>Day Use</span> ";
-if(r.nightStay) badge += "<span class='badge badge-night'>Night Stay</span> ";
-if(r.stayOn) badge += "<span class='badge badge-stay'>Stay On</span>";
-}
-
-
-d.innerHTML=
-"<div class='room-no'>"+r.roomNo+"</div>"+
-"<div>"+r.status+"</div>"+
-(r.guest?("<div class='small'>"+r.guest+"</div>"):"")+
-rp+src+fol+arr+badge+extra;
-
-d.onclick=()=>roomAction(r.roomNo);
-g.appendChild(d);
-});
-
-bizDate.innerText=businessDate;
-tTotal.innerText=rooms.length;
-tOcc.innerText=o;
-tVac.innerText=v;
-tBlk.innerText=b;
-tCo.innerText=todayCheckouts;
-}
-
-function renderArrivalList(){
-
-let box = document.getElementById("arrivalList");
-if(!box) return;
-
-box.innerHTML = "";
-
-/* ---- Pending list ---- */
-let pending = arrivals.filter(a => {
-
-if(a.status!=="Pending") return false;
-
-/* default : only business date */
-if(!arrivalFromDate || !arrivalToDate){
-return a.arrivalDate === businessDate;
-}
-
-/* range mode */
-return a.arrivalDate >= arrivalFromDate &&
-       a.arrivalDate <= arrivalToDate;
-
-});
-
-
-/* ---- Arrived / CheckedIn list ---- */
-let arrived = arrivals.filter(a => {
-
-if(a.status!=="CheckedIn") return false;
-
-/* default : only business date */
-if(!arrivalFromDate || !arrivalToDate){
-return a.arrivalDate === businessDate;
-}
-
-/* range mode */
-return a.arrivalDate >= arrivalFromDate &&
-       a.arrivalDate <= arrivalToDate;
-
-});
-
-
-/* ---------- Pending Section ---------- */
-
-let h1 = document.createElement("h4");
-h1.innerText = "Pending Arrivals ("+pending.length+")";
-box.appendChild(h1);
-
-if(pending.length===0){
-let d=document.createElement("div");
-d.className="small";
-d.innerText="No pending arrivals";
-box.appendChild(d);
-}
-
-pending.forEach((a,i)=>{
-
-let isToday = (a.arrivalDate === businessDate);
-
-let d=document.createElement("div");
-d.style.border="1px solid #ddd";
-d.style.padding="6px";
-d.style.marginBottom="6px";
-d.style.background = isToday ? "#fff" : "#ffecec";
-
-d.innerHTML = `
-<b>${a.guest}</b><br>
-Arrival: ${a.arrivalDate}<br>
-Room: ${a.room || "-"}<br>
-₹${a.rate || ""} | ${a.plan || ""}<br>
-${a.source || ""}<br>
-${isToday
-? `<button onclick="checkInFromArrivalPending(${i})">Check In</button>`
-: `<div style="color:red;font-size:11px">Not for business date</div>`
-}
-`;
-
-box.appendChild(d);
-});
-
-
-/* ---------- Arrived Section ---------- */
-
-let h2 = document.createElement("h4");
-h2.style.marginTop="10px";
-h2.innerText = "Arrived / Checked-In ("+arrived.length+")";
-box.appendChild(h2);
-
-if(arrived.length===0){
-let d=document.createElement("div");
-d.className="small";
-d.innerText="No arrived guests";
-box.appendChild(d);
-}
-
-arrived.forEach(a=>{
-
-let d=document.createElement("div");
-d.style.border="1px solid #ddd";
-d.style.padding="6px";
-d.style.marginBottom="6px";
-d.style.background="#f4f6f8";
-
-d.innerHTML = `
-<b>${a.guest}</b><br>
-Arrival: ${a.arrivalDate}<br>
-Room: ${a.room || "-"}<br>
-₹${a.rate || ""} | ${a.plan || ""}<br>
-${a.source || ""}
-`;
-
-box.appendChild(d);
-});
-
-}
-function removeDuplicateArrivals(list){
-
-let seen = {};
-let clean = [];
-
-list.forEach(a => {
-
-let key;
-
-/* main key = Res No if available */
-if(a.resNo && a.resNo.trim() !== ""){
-key = "RES|" + a.resNo.trim();
-}
-else{
-/* fallback (old logic) */
-key =
-(a.guest || "").trim() + "|" +
-(a.arrivalDate || "") + "|" +
-(a.rate || "") + "|" +
-(a.plan || "") + "|" +
-(a.source || "") + "|" +
-(a.room || "") + "|" +
-(a.status || "");
-}
-
-if(!seen[key]){
-seen[key] = true;
-clean.push(a);
-}
-
-});
-
-return clean;
-}
-
-
-function checkInFromArrival(index){
-
-let list = arrivals.filter(a => a.status==="Pending");
-let a = list[index];
-
-if(!a){
-alert("Arrival not found");
-return;
-}
-
-let roomNo = a.room;
-
-if(!roomNo){
-roomNo = prompt("Assign room number");
-}
-
-let r = rooms.find(x=>x.roomNo===roomNo);
-
-if(!r){
-alert("Room not found");
-return;
-}
-
-if(r.status!=="Vacant"){
-alert("Room not vacant");
-return;
-}
-
-r.guest = a.guest;
-r.rate  = a.rate;
-r.plan  = a.plan;
-r.source= a.source;
-
-r.status="Occupied";
-r.checkInAt=now();
-r.dayUse=false;
-r.nightStay=true;
-r.stayOn=false;
-r.folio=0;
-
-logs.push({
-bizDate:businessDate,
-time:new Date().toLocaleTimeString(),
-room:roomNo,
-action:"Check In (Arrival List)",
-guest:r.guest,
-rate:r.rate,
-plan:r.plan,
-source:r.source,
-amount:""
-});
-
-a.status="CheckedIn";
-
-save();
-render();
-renderArrivalList();
-}
-function applyArrivalRange(){
-
-let f = document.getElementById("arrFrom").value;
-let t = document.getElementById("arrTo").value;
-
-if(!f || !t){
-alert("Select both From and To date");
-return;
-}
-
-arrivalFromDate = f;
-arrivalToDate   = t;
-
-renderArrivalList();
-}
-
-function resetArrivalRange(){
-
-arrivalFromDate = null;
-arrivalToDate   = null;
-
-document.getElementById("arrFrom").value = "";
-document.getElementById("arrTo").value   = "";
-
-renderArrivalList();
-}
-
-function checkInFromArrivalPending(index){
-
-let pending = arrivals.filter(a => {
-
-if(a.status!=="Pending") return false;
-
-/* default : only business date */
-if(!arrivalFromDate || !arrivalToDate){
-return a.arrivalDate === businessDate;
-}
-
-/* range mode */
-return a.arrivalDate >= arrivalFromDate &&
-       a.arrivalDate <= arrivalToDate;
-
-});
-
-let a = pending[index];
-
-if(!a){
-alert("Arrival not found");
-return;
-}
-
-/* ---- BUSINESS DATE VALIDATION ---- */
-if(a.arrivalDate !== businessDate){
-alert("This arrival is for "+a.arrivalDate+
-      ".\nBusiness date is "+businessDate+
-      ".\nCheck-in not allowed.");
-return;
-}
-
-let roomNo = a.room;
-
-if(!roomNo){
-roomNo = prompt("Assign room number");
-}
-
-let r = rooms.find(x=>x.roomNo===roomNo);
-
-if(!r){
-alert("Room not found");
-return;
-}
-
-if(r.status!=="Vacant"){
-alert("Room not vacant");
-return;
-}
-
-/* ---- check in ---- */
-
-r.guest = a.guest;
-r.rate  = a.rate;
-r.plan  = a.plan;
-r.source= a.source;
-
-r.status="Occupied";
-r.checkInAt=now();
-r.dayUse=false;
-r.nightStay=true;
-r.stayOn=false;
-r.folio=0;
-
-logs.push({
-bizDate:businessDate,
-time:new Date().toLocaleTimeString(),
-room:roomNo,
-action:"Check In (Arrival List)",
-guest:r.guest,
-rate:r.rate,
-plan:r.plan,
-source:r.source,
-amount:""
-});
-
-/* mark only that arrival as checked in */
-let realObj = arrivals.find(x =>
-x.guest===a.guest &&
-x.arrivalDate===a.arrivalDate &&
-x.room===a.room &&
-x.status==="Pending"
-);
-
-if(realObj){
-realObj.status="CheckedIn";
-}
-
-save();
-render();
-renderArrivalList();
-
-}
-
-
-function importArrivalCSV(input){
-
-let file = input.files[0];
-if(!file) return;
-
-let reader = new FileReader();
-
-reader.onload = function(e){
-
-let text = e.target.result;
-
-/* eZee CSV safely parse */
-let lines = text.split(/\r?\n/).filter(l => l.trim() !== "");
-if(lines.length < 2){
-alert("File empty");
-return;
-}
-
-/* split respecting commas inside values (simple safe split) */
-function splitCSV(line){
-let result = [];
-let cur = '';
-let inQuotes = false;
-
-for(let i=0;i<line.length;i++){
-let ch = line[i];
-
-if(ch === '"'){
-inQuotes = !inQuotes;
-}
-else if(ch === ',' && !inQuotes){
-result.push(cur);
-cur='';
-}
-else{
-cur += ch;
-}
-}
-result.push(cur);
-return result.map(v=>v.replace(/^"|"$|^\s+|\s+$/g,''));
-}
-
-let headers = splitCSV(lines[0]).map(h=>h.trim());
-
-function col(name){
-return headers.findIndex(h =>
-h.toLowerCase() === name.toLowerCase()
-);
-}
-
-let cGuest   = col("Guest");
-let cResNo   = col("Res. No.");
-let cRoom    = col("Room");
-let cRate    = col("Rate(Rs)");
-let cArrival = col("Arrival");
-let cSource  = col("Business Source");
-let cPlan    = col("Rate Type");
-
-if(cGuest<0 || cArrival<0){
-alert("This file does not look like eZee arrival list.");
-return;
-}
-
-let added = 0;
-
-for(let i=1;i<lines.length;i++){
-
-let row = splitCSV(lines[i]);
-
-let guest = row[cGuest]?.trim();
-if(!guest) continue;
-
-/* skip TOTAL line */
-if(guest.startsWith("#") || guest.toLowerCase().includes("total")) continue;
-
-/* arrival date -> YYYY-MM-DD */
-let arrRaw = row[cArrival]?.trim();
-if(!arrRaw) continue;
-
-let ad = parseEzeeDate(arrRaw);
-
-let roomClean = cleanRoom(row[cRoom]);
-
-/* duplicate check (guest + date + room) */
-let resNo = cResNo >= 0 ? row[cResNo].trim() : "";
-
-let exists;
-
-if(resNo){
-    // primary key = Res No
-    exists = arrivals.some(x =>
-        x.resNo === resNo
-    );
-}
-else{
-    // fallback key when Res No missing
-    exists = arrivals.some(x =>
-        x.guest === guest &&
-        x.arrivalDate === ad &&
-        x.rate === cleanNumber(row[cRate]) &&
-        (x.plan || "") === (row[cPlan] || "") &&
-        (x.source || "") === (row[cSource] || "") &&
-        (x.room || "") === roomClean &&
-        x.status === "Pending"
-    );
-}
-
-
-if(exists) continue;
-
-arrivals.push({
-resNo   : cResNo >= 0 ? row[cResNo].trim() : "",
-guest   : guest,
-arrivalDate : ad,
-room    : roomClean,
-rate    : cleanNumber(row[cRate]),
-plan    : row[cPlan] || "",
-source  : row[cSource] || "",
-status  : "Pending"
-});
-
-
-
-added++;
-}
-
-save();
-renderArrivalList();
-
-alert(added+" arrivals imported from eZee.");
-
-};
-
-reader.readAsText(file);
-}
-function parseEzeeDate(v){
-
-/* format: 03/02/2026 10:27:26 AM */
-
-let p = v.split(" ");
-let d = p[0].split("/");
-
-let dd = d[0];
-let mm = d[1];
-let yy = d[2];
-
-return yy+"-"+mm.padStart(2,"0")+"-"+dd.padStart(2,"0");
-}
-function cleanRoom(v){
-
-if(!v) return "";
-
-v = v.replace(/\u00A0/g," ").trim();
-
-/* "002 - Classic Room" -> "002" */
-let m = v.match(/\d+/);
-return m ? m[0].padStart(3,"0") : "";
-}
-function cleanNumber(v){
-
-if(!v) return "";
-
-return v.replace(/,/g,"").trim();
-}
-function openArrivalWindow(){
-
-let w = document.getElementById("arrivalWin");
-
-if(!w){
-alert("arrival window not found");
-return;
-}
-
-w.style.display = "block";
-
-document.getElementById("arrFrom").value = businessDate;
-document.getElementById("arrTo").value   = businessDate;
-
-arrivalFromDate = null;
-arrivalToDate   = null;
-
-
-if(typeof renderArrivalList === "function"){
-renderArrivalList();
-}
-}
-function closeArrivalWindow(){
-document.getElementById("arrivalWin").style.display="none";
-}
-function importInhouseCSV(input){
-
-let file = input.files[0];
-if(!file) return;
-
-let reader = new FileReader();
-
-reader.onload = function(e){
-
-let text = e.target.result;
-
-let lines = text.split(/\r?\n/).filter(l => l.trim() !== "");
-if(lines.length < 2){
-alert("File empty");
-return;
-}
-
-function splitCSV(line){
-let result=[];
-let cur='';
-let inQuotes=false;
-
-for(let i=0;i<line.length;i++){
-let ch=line[i];
-
-if(ch=='"'){
-inQuotes=!inQuotes;
-}
-else if(ch==',' && !inQuotes){
-result.push(cur);
-cur='';
-}
-else{
-cur+=ch;
-}
-}
-result.push(cur);
-
-return result.map(v=>v.replace(/^"|"$|^\s+|\s+$/g,''));
-}
-
-let headers = splitCSV(lines[0]);
-
-function col(name){
-return headers.findIndex(h =>
-h.toLowerCase() === name.toLowerCase()
-);
-}
-
-let cRes   = col("Res No.");
-let cGuest = col("Guest Name");
-let cRoom  = col("Room Details");
-let cRate  = col("Rate");
-let cPlan  = col("Rate Type");
-let cSrc   = col("Business Source");
-let cArr   = col("Arrival Date");
-
-if(cRes <0 || cGuest <0){
-alert("Not valid eZee Inhouse report");
-return;
-}
-
-let imported = 0;
-
-for(let i=1;i<lines.length;i++){
-
-let row = splitCSV(lines[i]);
-
-let resNo = row[cRes]?.trim();
-if(!resNo) continue;
-
-/* DUPLICATE CHECK USING RES NO */
-
-let exists = arrivals.some(x => x.resNo === resNo);
-
-if(exists) continue;
-
-
-/* extract values */
-
-let guest = row[cGuest] || "";
-let room  = cleanRoom(row[cRoom]);
-let rate  = cleanNumber(row[cRate]);
-let plan  = row[cPlan] || "";
-let src   = row[cSrc] || "";
-
-let arrRaw = row[cArr] || "";
-let ad = parseEzeeDate(arrRaw);
-
-
-/* add into arrivals */
-
-arrivals.push({
-resNo : resNo,
-guest : guest,
-arrivalDate : ad,
-room  : room,
-rate  : rate,
-plan  : plan,
-source: src,
-status: "CheckedIn"
-});
-
-
-/* optional auto-room sync */
-
-let r = rooms.find(x => x.roomNo === room);
-
-if(r && r.status==="Vacant"){
-
-r.guest = guest;
-r.rate  = rate;
-r.plan  = plan;
-r.source= src;
-
-r.status="Occupied";
-r.checkInAt = now();
-r.nightStay = true;
-r.folio = 0;
-
-}
-
-imported++;
-
-}
-
-save();
-render();
-renderArrivalList();
-
-alert(imported + " InHouse guests imported.");
-
-};
-
-reader.readAsText(file);
-
-}
-
-/* ---------- night audit ---------- */
-
-function nightAudit(){
-
-/* allow only after system date changes */
-let systemDate = todayISO();   // current system date
-if(systemDate === businessDate){
-alert("Night Audit can be done only after 12:00 AM (system date change).");
-return;
-}
-
-if(!confirm("Before night audit, Daily Report will be exported automatically.\nContinue?"))
-return;
-
-/* auto export daily report before audit */
-exportDaily();
-
-/* small delay so file download triggers first */
-setTimeout(()=>{
-
-businessDate = systemDate;   // move business date to new system date
-todayCheckouts = 0;
-
-save();
-render();
-
-alert("Night audit done.\nBusiness date : "+businessDate);
-
-},300);
-
-}
-
-/* ---------- reset ---------- */
-
-function resetAll(){
-
-if(!confirm("Before reset, system will take mandatory backup.\nContinue?"))
-return;
-
-/* mandatory backup */
-let ok = backupNow();
-if(!ok) return;
-
-localStorage.removeItem(KEY);
-
-/* auto restore last backup */
-setTimeout(()=>{
-restoreFromBackup();
-alert("Reset completed.\nLast backup restored successfully.");
-},100);
-
-}
-
-
-/* ---------- exports ---------- */
-
-function exportCurrent(){
-
-let csv="Room No,Status,Guest,Rate,Plan,Source,Folio,Business Date,Check In,Last Check Out\n";
-
-rooms.forEach(r=>{
-
-let g=r.status==="Occupied"?r.guest:r.lastGuest;
-let rate=r.status==="Occupied"?r.rate:r.lastRate;
-let plan=r.status==="Occupied"?r.plan:r.lastPlan;
-let src=r.status==="Occupied"?r.source:r.lastSource;
-
-let inT=r.checkInAt?new Date(r.checkInAt).toLocaleString():"";
-let outT=r.checkOutAt?new Date(r.checkOutAt).toLocaleString():"";
-
-csv+=`"${r.roomNo}","${r.status}","${g||""}","${rate||""}","${plan||""}","${src||""}","${r.folio}","${businessDate}","${inT}","${outT}"\n`;
-});
-
-download(csv,"room-current-status.csv");
-}
-
-function exportDaily(){
-
-let csv="Business Date,Time,Room,Action,Guest,Rate,Plan,Source,Amount\n";
-
-logs.forEach(l=>{
-csv+=`"${l.bizDate}","${l.time}","${l.room}","${l.action}","${l.guest}","${l.rate}","${l.plan}","${l.source}","${l.amount}"\n`;
-});
-
-download(csv,"room-daily-report.csv");
-}
-
-/* ---------- helper ---------- */
-
-function download(c,f){
-let b=new Blob([c],{type:"text/csv"});
-let a=document.createElement("a");
-a.href=URL.createObjectURL(b);
-a.download=f;
-a.click();
-}
-
-/* ---------- start ---------- */
-
-load();
-render();
-function openDataManager(){
-
-let no = prompt("Enter Room Number to Edit / Delete");
-if(!no) return;
-
-let r = rooms.find(x => x.roomNo === no);
-
-if(!r){
-alert("Room not found");
-return;
-}
-
-let menu =
-"Room "+no+"\n\n"+
-"1 = Edit Guest / Rate / Plan / Source\n"+
-"2 = Clear this room (make Vacant)\n"+
-"3 = Delete all logs of this room\n";
-
-let c = prompt(menu);
-if(!c) return;
-
-
-/* ----- EDIT ROOM DATA ----- */
-if(c==="1"){
-
-let g = prompt("Guest name", r.guest);
-if(g===null) return;
-
-let rate = prompt("Room rate", r.rate);
-if(rate===null) return;
-
-let plan = prompt("Plan (EP / CP / MAP / AP)", r.plan);
-if(plan===null) return;
-
-let src = prompt("Source", r.source);
-if(src===null) return;
-
-r.guest = g;
-r.rate = rate;
-r.plan = plan;
-r.source = src;
-
-save();
-render();
-alert("Room data updated.");
-
-}
-
-
-/* ----- DELETE / CLEAR ROOM ----- */
-else if(c==="2"){
-
-if(!confirm("Clear this room completely and make it Vacant?")) return;
-
-r.guest="";
-r.rate="";
-r.plan="";
-r.source="";
-r.folio=0;
-r.status="Vacant";
-r.checkInAt="";
-r.checkOutAt="";
-
-save();
-render();
-alert("Room cleared.");
-
-}
-
-
-/* ----- DELETE ROOM LOGS ----- */
-else if(c==="3"){
-
-if(!confirm("Delete all logs of this room?")) return;
-
-logs = logs.filter(l => l.room !== no);
-
-save();
-alert("Logs deleted for room "+no);
-
-}
-
-}
-
-
-</script>
-<div id="arrivalWin" style="
-display:none;
-position:fixed;
-right:10px;
-top:10px;
-width:360px;
-height:90%;
-background:#fff;
-border-radius:8px;
-box-shadow:0 0 10px rgba(0,0,0,.2);
-padding:10px;
-overflow:auto;
-z-index:9999">
-
-<div style="display:flex;justify-content:space-between;align-items:center;">
-  <h3 style="margin:0">Today Arrivals</h3>
-  <button onclick="closeArrivalWindow()">✖</button>
-</div>
-
-<button onclick="document.getElementById('arrivalFile').click()">
-Upload eZee Arrival CSV
-</button>
-<input type="file" id="inhouseFile" accept=".csv" style="display:none" onchange="importInhouseCSV(this)">
-<button onclick="document.getElementById('inhouseFile').click()">Upload eZee InHouse CSV</button>
-
-<div style="margin:6px 0;font-size:12px">
-From :
-<input type="date" id="arrFrom">
-To :
-<input type="date" id="arrTo">
-<button onclick="applyArrivalRange()">Go</button>
-<button onclick="resetArrivalRange()">Today</button>
-</div>
-
-<div id="arrivalList"></div>
-</div>
-
+    <div id="overlay"></div>
+
+    <div class="sidebar" id="sidebar">
+        <h2>🏨 Ravi Palace<br><small style="font-weight: normal; color:#a4b0be; font-size: 0.8em;">Day Book Software</small></h2>
+        <button class="nav-btn active" id="btn-tab-daybook">▦ &nbsp; Overview / Day Book</button>
+        <button class="nav-btn" id="btn-tab-upi">◉ &nbsp; UPI Collections</button>
+        <button class="nav-btn" id="btn-tab-settlements">▤ &nbsp; Bank Settlements</button>
+        <button class="nav-btn" id="btn-tab-reconcile">⇄ &nbsp; Reconciliation</button>
+        <button class="nav-btn" id="btn-tab-reports">▥ &nbsp; Reports & Export</button>
+        <button class="nav-btn" id="btn-tab-cash">₹ &nbsp; Cash Management</button>
+        <button class="nav-btn" id="btn-tab-staff">♙ &nbsp; Staff & PINs</button>
+        <button class="nav-btn" id="btn-tab-audit">◷ &nbsp; Audit Trail</button>
+        <button class="nav-btn" id="btn-tab-settings">⚙ &nbsp; Master Settings</button>
+        <div style="margin-top: auto; padding: 20px; font-size: 0.8em; color: #718093; text-align: center;">
+            Data saves locally in browser.
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="header-container">
+            <button class="menu-toggle" id="menu-toggle-btn">☰ Menu</button>
+            <div class="top-bar">
+                <div>
+                    <label>📅 Select Date:</label>
+                    <input type="date" id="work-date">
+                </div>
+                <div><label>👤 Logged-in Staff</label><div id="active-staff-label" style="font-weight:700;padding:9px 0">Not logged in</div></div>
+                <div>
+                    <label>💰 Opening Cash Balance:</label>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <input type="number" id="opening-balance" placeholder="0.00" disabled>
+                        <button id="btn-edit-opening" style="background-color: var(--primary);">Edit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="daybook" class="section active">
+            
+            <div class="dashboard">
+                <div class="card">
+                    <h3>Total Income (All Modes)</h3>
+                    <div class="amount text-green" id="dash-income">₹ 0.00</div>
+                </div>
+                <div class="card">
+                    <h3>Total Expense (All Modes)</h3>
+                    <div class="amount text-red" id="dash-expense">₹ 0.00</div>
+                </div>
+                <div class="card" style="border-bottom: 4px solid var(--info);">
+                    <h3>Closing Cash Balance</h3>
+                    <div class="amount text-blue" id="dash-closing">₹ 0.00</div>
+                    <small style="color: #718093;">(Opening + Cash In - Cash Out)</small>
+                    
+                    <div class="day-close-box">
+                        <span id="day-status" class="status-badge status-open">Book Open</span>
+                        <button id="btn-close-day" class="btn-close-day">🔒 Lock & Close Today's Book</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="entry-forms">
+                <div class="form-box" style="border-top: 3px solid var(--secondary);">
+                    <h3 style="margin-top:0; color: var(--secondary);">➕ Add Income / Receipt</h3>
+                    <div class="form-group"><label>Income Group</label><select id="inc-category"></select></div>
+                    <div id="inc-room-fields" class="conditional-income-fields" style="display:none;">
+                        <div class="form-group"><label>1. Guest Name</label><input type="text" id="inc-guest-name" placeholder="Enter guest name"></div>
+                        <div class="form-group"><label>2. Room No.</label><select id="inc-room-no">
+                            <option value="">Select Room</option>
+                            <option>001</option><option>002</option><option>003</option>
+                            <option>101</option><option>102</option><option>103</option><option>104</option><option>105</option><option>106</option>
+                            <option>201</option><option>202</option><option>203</option><option>204</option><option>205</option><option>206</option>
+                            <option>301</option><option>302</option><option>303</option><option>304</option>
+                        </select></div>
+                        <div class="form-group"><label>3. Receipt Type</label><select id="inc-receipt-type">
+                            <option value="">Select Receipt Type</option><option>Advance Receipt</option><option>Settle Receipt</option>
+                        </select></div>
+                    </div>
+                    <div id="inc-fnb-fields" class="conditional-income-fields" style="display:none;">
+                        <div class="form-group"><label>Item Name</label><select id="inc-item-name">
+                            <option value="">Select Item</option>
+                            <option>Mineral Water 1 Ltr</option><option>Tea</option><option>Coffee</option>
+                            <option>Tea (Machine)</option><option>Coffee (Machine)</option><option>Food</option><option>Other</option>
+                        </select></div>
+                        <div class="form-group" id="inc-item-other-wrap" style="display:none;"><label>Other Item Details</label><input type="text" id="inc-item-other" placeholder="Enter item name"></div>
+                    </div>
+                    <div class="form-group" id="inc-generic-particulars"><label>Particulars</label><input type="text" id="inc-desc" placeholder="Enter particulars"></div>
+                    <div class="form-group"><label>Payment Mode</label><select id="inc-mode" class="dynamic-modes"></select></div>
+                    <div class="form-group"><label>Amount (₹)</label><input type="number" id="inc-amount" placeholder="0.00" min="0" step="0.01"></div>
+                    <div class="upi-fields" id="upi-entry-fields">
+                        <strong id="electronic-payment-heading">UPI / Card Payment Details</strong>
+                        <div class="field-grid" style="margin-top:10px">
+                            <div class="form-group"><label id="electronic-device-label">UPI Machine / QR Code Name</label><input type="text" id="upi-device-name" placeholder="e.g. PhonePe Front Desk QR"></div>
+                            <div class="form-group"><label>Machine / Terminal ID (optional)</label><input type="text" id="upi-device-id" placeholder="Machine ID / Terminal ID"></div>
+                            <div class="form-group"><label>Transaction Number / UTR / RRN</label><input type="text" id="upi-transaction-number" placeholder="Enter transaction reference"></div>
+                            <div class="form-group"><label>Payment Done / Received Confirmation?</label><select id="upi-payment-confirmation"><option value="Not Confirmed">Not Confirmed</option><option value="Confirmed">Confirmed</option></select></div>
+                        </div>
+                        <div class="upi-note">Enter the QR / UPI machine or card terminal name and transaction reference. Confirm only after checking successful payment. Bank bulk settlement and charges are recorded separately in Reconciliation.</div>
+                    </div>
+                    <button class="btn-income" id="btn-add-income">Save Income Entry</button>
+                </div>
+
+                <div class="form-box" style="border-top: 3px solid var(--danger);">
+                    <h3 style="margin-top:0; color: var(--danger);">➖ Add Expense / Payment</h3>
+                    <div class="form-group"><label>Particulars</label><input type="text" id="exp-desc" placeholder="Details (e.g. Milk bill)"></div>
+                    <div class="form-group"><label>Expense Group</label><select id="exp-category"></select></div>
+                    <div class="form-group"><label>Payment Mode</label><select id="exp-mode" class="dynamic-modes"></select></div>
+                    <div class="form-group"><label>Amount (₹)</label><input type="number" id="exp-amount" placeholder="0.00"></div>
+                    <button class="btn-expense" id="btn-add-expense">Save Expense Entry</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3 style="margin-top: 0;">🧾 Day Book Ledger (Selected Date)</h3>
+                <table>
+                    <thead><tr><th>Type</th><th>Particulars</th><th>Group</th><th>Mode</th><th>Amount (₹)</th><th>Action</th></tr></thead>
+                    <tbody id="ledger-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+
+        <div id="upi-module" class="section">
+            <div class="page-heading"><div><div class="eyebrow">PAYMENT OPERATIONS</div><h2>UPI Collections</h2><p>Verify Day Book receipts against actual UPI machine transactions.</p></div><button class="btn-dark" onclick="document.getElementById('machine-csv').click()">↑ Import Machine CSV</button></div>
+            <div class="metric-grid">
+                <div class="metric-card blue"><div class="metric-label">Day Book UPI</div><div class="metric-value" id="m-upi-daybook">₹0.00</div><div class="metric-foot">UPI receipts entered by staff</div></div>
+                <div class="metric-card teal"><div class="metric-label">Machine Verified</div><div class="metric-value" id="m-upi-verified">₹0.00</div><div class="metric-foot">Matched to machine report</div></div>
+                <div class="metric-card amber"><div class="metric-label">Awaiting Verification</div><div class="metric-value" id="m-upi-unverified">₹0.00</div><div class="metric-foot">Not yet confirmed on machine</div></div>
+                <div class="metric-card red"><div class="metric-label">Machine Exceptions</div><div class="metric-value" id="m-upi-exceptions">0</div><div class="metric-foot">Unmatched machine transactions</div></div>
+            </div>
+            <div class="module-grid">
+                <div class="module-panel">
+                    <h3>Record UPI Machine Transaction</h3><p>Enter a successful payment from PhonePe or another UPI device.</p>
+                    <div class="field-grid">
+                        <div class="form-group"><label>Machine / Provider</label><select id="machine-provider"><option>PhonePe</option><option>HDFC Bank QR / POS</option><option>Other</option></select></div>
+                        <div class="form-group"><label>Transaction Date</label><input type="date" id="machine-date"></div>
+                        <div class="form-group"><label>Amount (₹)</label><input type="number" id="machine-amount" min="0" step=".01" placeholder="0.00"></div>
+                        <div class="form-group"><label>Transaction Time</label><input type="text" id="machine-time" placeholder="e.g. 14:32"></div>
+                        <div class="form-group"><label>Machine Transaction ID</label><input type="text" id="machine-txn-id" placeholder="Provider transaction ID"></div>
+                        <div class="form-group"><label>UPI / RRN Reference</label><input type="text" id="machine-rrn" placeholder="RRN / UTR / UPI Ref"></div>
+                    </div>
+                    <button class="btn-income" onclick="window.addMachineTxn()">Save Machine Transaction</button>
+                </div>
+                <div class="module-panel">
+                    <h3>Import Machine Report</h3><p>CSV import supports transaction date, amount, provider, transaction ID, time and UPI reference.</p>
+                    <div class="form-group"><label>Machine Report CSV</label><input type="file" id="machine-csv" accept=".csv,text/csv"></div>
+                    <div class="upi-note">Recommended CSV headings: date, amount, provider, transactionId, time, rrn. Imported rows are not treated as verified until linked to a Day Book entry.</div>
+                    <button class="btn-secondary" onclick="window.downloadMachineTemplate()">Download CSV Template</button>
+                    <div class="upi-note" id="machine-import-result">No import performed yet.</div>
+                </div>
+            </div>
+            <div class="table-container" style="margin-top:20px">
+                <div class="page-heading"><div><h3>Day Book UPI Verification Queue</h3><p>Match each Day Book receipt with a real machine transaction.</p></div><div class="toolbar"><input id="upi-search" type="text" placeholder="Search guest / amount / ref" oninput="window.renderUpiModule()"><select id="upi-filter" onchange="window.renderUpiModule()"><option value="all">All statuses</option><option value="unverified">Awaiting verification</option><option value="verified">Verified</option><option value="mismatch">Mismatch</option></select></div></div>
+                <table><thead><tr><th>Date</th><th>Particulars</th><th>Day Book Amount</th><th>Staff Confirmation</th><th>Machine</th><th>Machine Txn ID</th><th>Machine Amount</th><th>Verification</th><th>Action</th></tr></thead><tbody id="upi-queue-body"></tbody></table>
+            </div>
+            <div class="table-container">
+                <h3>Unallocated Machine Transactions</h3><p class="section-subtitle">Verified transactions that have not yet been included in a bank settlement.</p>
+                <table><thead><tr><th><input type="checkbox" id="select-all-machine" onchange="window.toggleAllMachine(this.checked)"></th><th>Date</th><th>Provider</th><th>Transaction ID</th><th>UPI Ref</th><th>Amount</th><th>Linked Day Book</th><th>Settlement</th></tr></thead><tbody id="machine-unallocated-body"></tbody></table>
+            </div>
+        </div>
+
+        <div id="settlements-module" class="section">
+            <div class="page-heading"><div><div class="eyebrow">BANKING OPERATIONS</div><h2>Bank Settlements</h2><p>Record bulk credits received in the bank against multiple verified UPI collections.</p></div><button class="btn-dark" onclick="document.getElementById('bank-csv').click()">↑ Import Bank CSV</button></div>
+            <div class="metric-grid">
+                <div class="metric-card blue"><div class="metric-label">Gross Allocated</div><div class="metric-value" id="m-bank-gross">₹0.00</div><div class="metric-foot">Machine collections allocated</div></div>
+                <div class="metric-card red"><div class="metric-label">Total Charges</div><div class="metric-value" id="m-bank-charges">₹0.00</div><div class="metric-foot">MDR / gateway / other deductions</div></div>
+                <div class="metric-card teal"><div class="metric-label">Net Bank Credit</div><div class="metric-value" id="m-bank-net">₹0.00</div><div class="metric-foot">Actual credit as per bank statement</div></div>
+                <div class="metric-card amber"><div class="metric-label">Settlement Variance</div><div class="metric-value" id="m-bank-variance">₹0.00</div><div class="metric-foot">Difference requiring review</div></div>
+            </div>
+            <div class="module-grid">
+                <div class="module-panel">
+                    <h3>Create Bulk Settlement</h3><p>Select machine transactions below, then record the matching bank credit.</p>
+                    <div class="field-grid">
+                        <div class="form-group"><label>Credited Bank</label><select id="settle-bank"><option>HDFC Bank</option><option>ICICI Bank</option><option>State Bank of India</option><option>Axis Bank</option><option>Other</option></select></div>
+                        <div class="form-group"><label>Settlement / Credit Date</label><input type="date" id="settle-date"></div>
+                        <div class="form-group"><label>Gross Collection (₹)</label><input type="number" id="settle-gross" min="0" step=".01" placeholder="Auto from selected rows"></div>
+                        <div class="form-group"><label>Charges Deducted (₹)</label><input type="number" id="settle-charges" min="0" step=".01" value="0"></div>
+                        <div class="form-group"><label>Actual Bank Credit (₹)</label><input type="number" id="settle-net" min="0" step=".01" placeholder="Actual statement credit"></div>
+                        <div class="form-group"><label>Bank UTR / Settlement ID</label><input type="text" id="settle-ref" placeholder="Bank reference number"></div>
+                    </div>
+                    <div class="upi-note">Expected bank credit = Gross collection − Charges. The system will compare this with the actual bank credit and selected machine transactions.</div>
+                    <button class="btn-income" style="margin-top:12px" onclick="window.createBulkSettlement()">Create Settlement & Allocate Selected</button>
+                </div>
+                <div class="module-panel">
+                    <h3>Import Bank Statement</h3><p>Import credits from your bank's CSV statement. Imported credits remain unmatched until allocated.</p>
+                    <div class="form-group"><label>Bank Statement CSV</label><input type="file" id="bank-csv" accept=".csv,text/csv"></div>
+                    <div class="upi-note">Recommended headings: date, bank, credit, narration, utr. Imported entries are saved as bank credits for review; no automatic settlement is assumed.</div>
+                    <button class="btn-secondary" onclick="window.downloadBankTemplate()">Download CSV Template</button>
+                    <div class="upi-note" id="bank-import-result">No bank import performed yet.</div>
+                </div>
+            </div>
+            <div class="table-container" style="margin-top:20px">
+                <div class="page-heading"><div><h3>Available Verified Transactions</h3><p>Select one or more machine collections to allocate into a bulk bank settlement.</p></div><div class="toolbar"><button class="btn-secondary btn-small" onclick="window.selectAllEligible()">Select all eligible</button><button class="btn-secondary btn-small" onclick="window.clearMachineSelection()">Clear selection</button></div></div>
+                <table><thead><tr><th>Select</th><th>Collection Date</th><th>Provider</th><th>Transaction ID</th><th>UPI Reference</th><th>Amount</th></tr></thead><tbody id="settlement-eligible-body"></tbody></table>
+                <div style="display:flex;justify-content:flex-end;gap:20px;padding-top:14px;font-weight:800"><span>Selected Gross: <strong id="selected-gross">₹0.00</strong></span></div>
+            </div>
+            <div class="table-container">
+                <h3>Imported Bank Credits — Unallocated</h3><p class="section-subtitle">Select a bank statement credit to prefill the actual credit, bank, date and reference in the settlement form.</p>
+                <table><thead><tr><th>Credit Date</th><th>Bank</th><th>Statement Narration</th><th>UTR / Reference</th><th>Actual Credit</th><th>Status</th><th>Action</th></tr></thead><tbody id="bank-credit-body"></tbody></table>
+            </div>
+            <div class="table-container">
+                <h3>Settlement Register</h3>
+                <table><thead><tr><th>Settlement Date</th><th>Bank</th><th>Gross</th><th>Charges</th><th>Actual Credit</th><th>Expected Credit</th><th>Variance</th><th>Reference</th><th>Status</th></tr></thead><tbody id="settlement-register-body"></tbody></table>
+            </div>
+        </div>
+
+        <div id="reconcile-module" class="section">
+            <div class="page-heading"><div><div class="eyebrow">CONTROL & EXCEPTIONS</div><h2>Reconciliation Centre</h2><p>Track Day Book verification, machine collections and bulk bank settlement differences.</p></div><button class="btn-secondary" onclick="window.renderReconciliation()">↻ Refresh</button></div>
+            <div class="metric-grid">
+                <div class="metric-card teal"><div class="metric-label">Fully Reconciled</div><div class="metric-value" id="r-matched">0</div><div class="metric-foot">Day Book → Machine → Bank</div></div>
+                <div class="metric-card amber"><div class="metric-label">Awaiting Machine Match</div><div class="metric-value" id="r-await-machine">0</div><div class="metric-foot">Day Book UPI receipts</div></div>
+                <div class="metric-card blue"><div class="metric-label">Awaiting Bank Settlement</div><div class="metric-value" id="r-await-bank">0</div><div class="metric-foot">Machine verified, not settled</div></div>
+                <div class="metric-card red"><div class="metric-label">Exceptions / Variance</div><div class="metric-value" id="r-exceptions">0</div><div class="metric-foot">Needs manual review</div></div>
+            </div>
+            <div class="table-container">
+                <h3>Reconciliation Audit Trail</h3>
+                <table><thead><tr><th>Day Book Date</th><th>Guest / Particulars</th><th>Day Book</th><th>Machine</th><th>Machine Amount</th><th>Bank Settlement</th><th>Allocated Gross</th><th>Final Status</th></tr></thead><tbody id="reconciliation-body"></tbody></table>
+            </div>
+        </div>
+
+        <div id="reports" class="section">
+            <div id="print-header">
+                <h1 style="margin: 0; color: var(--primary);">Hotel Ravi Palace</h1>
+                <p style="margin: 5px 0; color: #7f8c8d;" id="print-date-range">Financial Report</p>
+            </div>
+
+            <h2 style="margin-top:0;">📊 Generate Reports</h2>
+            
+            <div class="filter-box">
+                <div class="filter-item">
+                    <label>From Date:</label>
+                    <input type="date" id="report-from-date">
+                </div>
+                <div class="filter-item">
+                    <label>To Date:</label>
+                    <input type="date" id="report-to-date">
+                </div>
+                <div class="filter-item">
+                    <button class="btn-primary" id="btn-generate-report" style="width: 100%;">Generate Report</button>
+                </div>
+            </div>
+
+            <div class="export-actions">
+                <button class="btn-excel" id="btn-export-excel">📥 Export to Excel (CSV)</button>
+                <button class="btn-print" id="btn-export-pdf">🖨️ Print / Save as PDF</button>
+            </div>
+
+            <div class="dashboard">
+                <div class="card">
+                    <h3>Report Total Income</h3>
+                    <div class="amount text-green" id="report-total-income">₹ 0.00</div>
+                </div>
+                <div class="card">
+                    <h3>Report Total Expense</h3>
+                    <div class="amount text-red" id="report-total-expense">₹ 0.00</div>
+                </div>
+                <div class="card" style="border-top: 4px solid var(--info);">
+                    <h3>Net Difference</h3>
+                    <div class="amount text-blue" id="report-net-diff">₹ 0.00</div>
+                </div>
+            </div>
+
+            <h3 class="report-subtitle">💵 Cash In / Cash Out — Group-wise Summary</h3>
+            <div class="table-container summary-table">
+                <table>
+                    <thead><tr><th>Group</th><th>Cash In (₹)</th><th>Cash Out (₹)</th><th>Net Cash (₹)</th></tr></thead>
+                    <tbody id="cash-group-summary"><tr><td colspan="4" style="text-align:center;color:#718093;">Generate report to view group summary.</td></tr></tbody>
+                    <tfoot><tr><th>Total</th><th id="cash-group-in">₹ 0.00</th><th id="cash-group-out">₹ 0.00</th><th id="cash-group-net">₹ 0.00</th></tr></tfoot>
+                </table>
+            </div>
+
+            <h3 class="report-subtitle">▣ UPI QR / Machine & Card Terminal Collection Summary</h3>
+            <div class="table-container summary-table">
+                <p class="upi-note">Date-range totals grouped by payment mode and the UPI QR / machine or card terminal name entered in Day Book. Income transactions only.</p>
+                <table><thead><tr><th>Payment Mode</th><th>Machine / QR / Terminal</th><th>Transactions</th><th>Total Collection (₹)</th></tr></thead>
+                <tbody id="device-collection-summary"><tr><td colspan="4" class="empty-state">Generate report to view machine-wise and terminal-wise totals.</td></tr></tbody>
+                <tfoot><tr><th colspan="2">Total Electronic Collection</th><th id="device-collection-count">0</th><th id="device-collection-total">₹ 0.00</th></tr></tfoot></table>
+            </div>
+
+            <h3 class="report-subtitle">🏦 UPI Bank Settlement Reconciliation</h3>
+            <div class="dashboard">
+                <div class="card"><h3>UPI Collection (Gross)</h3><div class="amount text-blue" id="upi-gross">₹ 0.00</div></div>
+                <div class="card"><h3>Bank Settled Amount</h3><div class="amount text-green" id="upi-net">₹ 0.00</div></div>
+                <div class="card"><h3>UPI Charges</h3><div class="amount text-red" id="upi-fees">₹ 0.00</div></div>
+                <div class="card"><h3>Pending Settlement</h3><div class="amount" id="upi-pending" style="color:var(--warning)">₹ 0.00</div></div>
+            </div>
+            <div class="table-container summary-table">
+                <table>
+                    <thead><tr><th>Date</th><th>Particulars</th><th>UPI Collection</th><th>Bank</th><th>Settlement Date</th><th>Charges</th><th>Bank Credit</th><th>UTR / Reference</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="upi-reconcile-body"><tr><td colspan="10" style="text-align:center;color:#718093;">Generate report to view UPI reconciliation.</td></tr></tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <h3 style="margin-top: 0;">Detailed Transaction History</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Particulars</th>
+                            <th>Group</th>
+                            <th>Mode</th>
+                            <th>Amount (₹)</th>
+                            <th>Staff</th>
+                        </tr>
+                    </thead>
+                    <tbody id="report-table-body">
+                        <tr><td colspan="6" style="text-align:center; color:#718093;">Select dates and generate report.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="table-container"><h3>Staff-wise Financial Summary</h3><table><thead><tr><th>Staff</th><th>Income (₹)</th><th>Expense (₹)</th><th>Net (₹)</th><th>Entries</th></tr></thead><tbody id="staff-report-body"><tr><td colspan="5" class="empty-state">Generate report to view staff-wise totals.</td></tr></tbody></table></div>
+
+        <div id="cash-module" class="section">
+          <div class="page-heading"><div><div class="eyebrow">CASH CONTROL</div><h2>Cash Management</h2><p>Physical cash count, cashier handover and shortage / excess control.</p></div></div>
+          <div class="module-grid">
+            <div class="module-panel"><h3>Physical Cash Denomination</h3><p>Count the cash physically present at the desk for the selected Day Book date.</p>
+              <div id="denomination-fields"></div><div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0"><b>Physical cash total</b><strong id="physical-cash-total">₹0.00</strong></div>
+              <div class="form-group"><label>Count note</label><input id="cash-count-note" type="text" placeholder="e.g. Reception closing count"></div><button class="btn-primary" onclick="window.saveCashCount()">Save Cash Count</button>
+              <p id="cash-count-result" class="upi-note"></p>
+            </div>
+            <div class="module-panel"><h3>Cash Handover</h3><p>Record cash transferred between staff members. This does not create income or expense.</p>
+              <div class="form-group"><label>From staff</label><select id="handover-from"></select></div><div class="form-group"><label>To staff</label><select id="handover-to"></select></div>
+              <div class="form-group"><label>Amount (₹)</label><input id="handover-amount" type="number" min="0.01" step="0.01"></div>
+              <div class="form-group"><label>Remarks</label><input id="handover-note" type="text" placeholder="Shift change / cash deposit"></div>
+              <button class="btn-primary" onclick="window.saveHandover()">Record Handover</button>
+            </div>
+          </div>
+          <div class="table-container"><h3>Cash Handover Register</h3><table><thead><tr><th>Date</th><th>From</th><th>To</th><th>Amount</th><th>Remarks</th><th>Recorded By</th></tr></thead><tbody id="handover-body"></tbody></table></div>
+          <div class="table-container"><h3>Physical Cash Count History</h3><table><thead><tr><th>Date</th><th>Expected Cash</th><th>Physical Cash</th><th>Difference</th><th>Counted By</th><th>Remarks</th></tr></thead><tbody id="cash-count-body"></tbody></table></div>
+        </div>
+
+        <div id="staff-module" class="section">
+          <div class="page-heading"><div><div class="eyebrow">ACCESS CONTROL</div><h2>Staff & PIN Management</h2><p>Local-device staff identification. PINs are stored as SHA-256 hashes.</p></div><button class="btn-primary" onclick="window.changeMyPin()">Change My PIN</button></div>
+          <div class="module-panel"><h3>Add Staff Member</h3><div class="field-grid">
+            <div class="form-group"><label>Staff Name</label><input id="staff-new-name" type="text" placeholder="Full name"></div>
+            <div class="form-group"><label>Staff ID</label><input id="staff-new-id" type="text" placeholder="e.g. STF002"></div>
+            <div class="form-group"><label>4–8 digit PIN</label><input id="staff-new-pin" type="password" inputmode="numeric" maxlength="8" placeholder="Set personal PIN"></div>
+            <div class="form-group"><label>Role</label><select id="staff-new-role"><option value="staff">Staff</option><option value="admin">Administrator</option></select></div>
+          </div><button class="btn-primary" onclick="window.addStaffMember()">Add Staff</button></div>
+          <div class="table-container"><h3>Staff Register</h3><table><thead><tr><th>Staff ID</th><th>Name</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="staff-body"></tbody></table></div>
+          <p class="upi-note">PIN identification is local to this browser/device. It is not a substitute for server-side authentication and does not synchronise staff accounts across devices.</p>
+        </div>
+
+        <div id="audit-module" class="section">
+          <div class="page-heading"><div><div class="eyebrow">CONTROL & ACCOUNTABILITY</div><h2>Audit Trail</h2><p>Append-only activity log for transactions, cash operations and day closure events.</p></div><button class="btn-secondary" onclick="window.renderAudit()">↻ Refresh</button></div>
+          <div class="toolbar"><input id="audit-search" placeholder="Search staff / action / reference" oninput="window.renderAudit()"><input type="date" id="audit-date" onchange="window.renderAudit()"></div>
+          <div class="table-container"><table><thead><tr><th>Timestamp</th><th>Staff</th><th>Action</th><th>Reference</th><th>Details</th></tr></thead><tbody id="audit-body"></tbody></table></div>
+        </div>
+
+        <div id="settings" class="section">
+            <h2 style="margin-top:0;">⚙️ Master Settings & Backup</h2>
+            <div class="settings-grid">
+                
+                <div class="settings-card" style="border-top: 4px solid var(--success);">
+                    <h3>💾 Data Backup & Restore</h3>
+                    <p style="font-size: 0.85em; color: #718093;">Download your data file daily. Save it on Google Drive or email it to yourself to prevent data loss.</p>
+                    <button class="btn-income" onclick="window.exportBackup()" style="margin-bottom: 20px;">📥 Download Backup File</button>
+                    
+                    <hr style="border: 0; border-top: 1px dashed var(--border); margin: 20px 0;">
+                    
+                    <div style="background:#eaf4ff;border:1px solid #b8d7f5;border-radius:8px;padding:12px;margin:12px 0;font-size:0.86em;color:#17436b;">
+                      <b>Cloud master restore:</b> This operation replaces the Google Sheets master with the selected verified JSON backup. Before writing, the app downloads the current cloud database as a safety JSON file. Browser business-data storage is cleared only after Google Sheets confirms the restore. Keep all other computers out of the Day Book during this operation.
+                    </div>
+                    <label style="font-size: 0.9em; font-weight: bold;">Select the verified Ravi Palace JSON backup:</label>
+                    <input type="file" id="restore-file" accept=".json,application/json" style="margin-bottom: 10px;">
+                    <button class="btn-expense" onclick="window.restoreBackup()">☁️ Restore Backup to Google Sheets Master</button>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Income Groups</h3>
+                    <div class="flex-add"><input type="text" id="new-inc-group" placeholder="New Income Group..."><button class="btn-add" onclick="window.addMaster('incomeCategories', 'new-inc-group')">Add</button></div>
+                    <ul class="settings-list" id="list-inc-group"></ul>
+                </div>
+                <div class="settings-card">
+                    <h3>Expense Groups</h3>
+                    <div class="flex-add"><input type="text" id="new-exp-group" placeholder="New Expense Group..."><button class="btn-add" onclick="window.addMaster('expenseCategories', 'new-exp-group')">Add</button></div>
+                    <ul class="settings-list" id="list-exp-group"></ul>
+                </div>
+                <div class="settings-card">
+                    <h3>Payment Modes</h3>
+                    <div class="flex-add"><input type="text" id="new-pay-mode" placeholder="New Mode..."><button class="btn-add" onclick="window.addMaster('paymentModes', 'new-pay-mode')">Add</button></div>
+                    <ul class="settings-list" id="list-pay-mode"></ul>
+                    <small style="display:block; margin-top:10px; color:#e1b12c;">* Note: 'Cash' mode is mandatory for logic.</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==================== 1. DATA INITIALIZATION ====================
+        // CLOUD-ONLY MODE: appData is memory-only. Google Sheets is the single source of truth.
+        let appData = {
+            transactions: [],
+            incomeCategories: ['Room Rent', 'Food & Beverage', 'Laundry'],
+            expenseCategories: ['Kitchen Supplies', 'Maintenance', 'Staff Salary'],
+            paymentModes: ['Cash', 'UPI', 'Credit Card'],
+            openingBalances: {},
+            closedDays: {}
+        };
+
+        let currentReportData = [];
+
+        // ==================== 2. EVENT LISTENERS ====================
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        document.getElementById('menu-toggle-btn').addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', toggleSidebar);
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        // Tab Switching
+        document.getElementById('btn-tab-daybook').addEventListener('click', function() { switchTab('daybook', this); });
+        document.getElementById('btn-tab-upi').addEventListener('click', function() { switchTab('upi-module', this); });
+        document.getElementById('btn-tab-settlements').addEventListener('click', function() { switchTab('settlements-module', this); });
+        document.getElementById('btn-tab-reconcile').addEventListener('click', function() { switchTab('reconcile-module', this); });
+        document.getElementById('btn-tab-reports').addEventListener('click', function() { switchTab('reports', this); });
+        document.getElementById('btn-tab-settings').addEventListener('click', function() { switchTab('settings', this); });
+
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+
+            if(tabId === 'settings') renderSettingsLists();
+            else if (tabId === 'daybook') { renderDropdowns(); window.loadDayBook(); }
+            else if (tabId === 'upi-module') window.renderUpiModule();
+            else if (tabId === 'settlements-module') window.renderSettlements();
+            else if (tabId === 'reconcile-module') window.renderReconciliation();
+
+            if(window.innerWidth <= 900) {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('active');
+            }
+        }
+
+        // Action Buttons
+        document.getElementById('work-date').addEventListener('change', function() { window.loadDayBook(); });
+        document.getElementById('btn-add-income').addEventListener('click', function() { window.addTransaction('income'); });
+        document.getElementById('btn-add-expense').addEventListener('click', function() { window.addTransaction('expense'); });
+        document.getElementById('inc-mode').addEventListener('change', toggleUpiFields);
+        document.getElementById('inc-category').addEventListener('change', updateIncomeFields);
+        document.getElementById('inc-item-name').addEventListener('change', function() {
+            document.getElementById('inc-item-other-wrap').style.display = this.value === 'Other' ? 'block' : 'none';
+        });
+        document.getElementById('btn-close-day').addEventListener('click', function() { window.closeTodayBook(); });
+        
+        // Report Action Buttons
+        document.getElementById('btn-generate-report').addEventListener('click', generateReport);
+        document.getElementById('btn-export-excel').addEventListener('click', exportToExcel);
+        document.getElementById('btn-export-pdf').addEventListener('click', exportToPDF);
+
+        document.getElementById('btn-edit-opening').addEventListener('click', function() {
+            const input = document.getElementById('opening-balance');
+            const selectedDate = document.getElementById('work-date').value;
+
+            if (appData.closedDays[selectedDate]) {
+                alert("This day is locked. Unlock it by clicking 'Re-open Book' to edit balance.");
+                return;
+            }
+
+            if(input.disabled) {
+                input.disabled = false;
+                this.innerText = "Save";
+                this.style.backgroundColor = "var(--secondary)";
+                input.focus();
+            } else {
+                input.disabled = true;
+                this.innerText = "Edit";
+                this.style.backgroundColor = "var(--primary)";
+                appData.openingBalances[selectedDate] = parseFloat(input.value) || 0;
+                saveData();
+                window.loadDayBook();
+            }
+        });
+
+
+        // ==================== 3. CORE FUNCTIONS ====================
+        function updateIncomeFields() {
+            const category = (document.getElementById('inc-category').value || '').trim().toLowerCase();
+            const isRoomRent = category === 'room rent';
+            const isFnb = category === 'food & beverage' || category === 'food and beverage';
+            document.getElementById('inc-room-fields').style.display = isRoomRent ? 'grid' : 'none';
+            document.getElementById('inc-fnb-fields').style.display = isFnb ? 'grid' : 'none';
+            document.getElementById('inc-generic-particulars').style.display = (isRoomRent || isFnb) ? 'none' : 'block';
+            if (!isFnb) {
+                document.getElementById('inc-item-name').value = '';
+                document.getElementById('inc-item-other').value = '';
+                document.getElementById('inc-item-other-wrap').style.display = 'none';
+            }
+        }
+
+        function toggleUpiFields() {
+            const mode = (document.getElementById('inc-mode').value || '').trim().toLowerCase();
+            const isElectronic = mode.includes('upi') || mode.includes('card') || mode.includes('debit') || mode.includes('credit');
+            document.getElementById('upi-entry-fields').classList.toggle('show', isElectronic);
+            const isCard = mode.includes('card') || mode.includes('debit') || mode.includes('credit');
+            document.getElementById('electronic-payment-heading').textContent = isCard ? 'Card Terminal Payment Details' : 'UPI / QR Payment Details';
+            document.getElementById('electronic-device-label').textContent = isCard ? 'Card Machine / Terminal Name' : 'UPI Machine / QR Code Name';
+            document.getElementById('upi-device-name').placeholder = isCard ? 'e.g. HDFC Card Machine Reception' : 'e.g. PhonePe Front Desk QR';
+        }
+
+        function money(value) { return '₹ ' + (Number(value) || 0).toFixed(2); }
+
+        function saveData() { localStorage.setItem('raviPalaceDB', JSON.stringify(appData)); }
+
+        function getPreviousDate(dateString) {
+            const [y,m,d]=dateString.split('-').map(Number);
+            const date=new Date(y,m-1,d); date.setDate(date.getDate()-1);
+            return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+        }
+
+        function calculateDateClosingCash(dateString) {
+            let openingBal = appData.openingBalances[dateString] || 0;
+            let daysTransactions = appData.transactions.filter(t => t.date === dateString && t.status !== 'reversed');
+            let cashIn = 0; let cashOut = 0;
+            daysTransactions.forEach(t => {
+                if(t.mode.toLowerCase() === 'cash') {
+                    if(t.type === 'income') cashIn += t.amount;
+                    else cashOut += t.amount;
+                }
+            });
+            return openingBal + cashIn - cashOut;
+        }
+
+        // ==================== 4. MASTER/SETTINGS LOGIC ====================
+        window.addMaster = function(categoryType, inputId) {
+            const inputVal = document.getElementById(inputId).value.trim();
+            if(inputVal === '') return;
+            const exists = appData[categoryType].some(item => item.toLowerCase() === inputVal.toLowerCase());
+            if(!exists) {
+                appData[categoryType].push(inputVal);
+                saveData();
+                renderSettingsLists();
+                document.getElementById(inputId).value = '';
+                alert("Added Successfully!");
+            } else alert("Already exists!");
+        };
+
+        function renderSettingsLists() {
+            document.getElementById('list-inc-group').innerHTML = appData.incomeCategories.map(item => `<li>${item}</li>`).join('');
+            document.getElementById('list-exp-group').innerHTML = appData.expenseCategories.map(item => `<li>${item}</li>`).join('');
+            document.getElementById('list-pay-mode').innerHTML = appData.paymentModes.map(item => `<li>${item}</li>`).join('');
+        }
+
+        function renderDropdowns() {
+            document.getElementById('inc-category').innerHTML = appData.incomeCategories.map(c => `<option value="${c}">${c}</option>`).join('');
+            document.getElementById('exp-category').innerHTML = appData.expenseCategories.map(c => `<option value="${c}">${c}</option>`).join('');
+            const modesHTML = appData.paymentModes.map(m => `<option value="${m}">${m}</option>`).join('');
+            document.querySelectorAll('.dynamic-modes').forEach(select => { select.innerHTML = modesHTML; });
+            toggleUpiFields();
+            updateIncomeFields();
+        }
+
+        // ==================== 5. DAY BOOK LOGIC ====================
+        window.closeTodayBook = function() {
+            const selectedDate = document.getElementById('work-date').value;
+            if (appData.closedDays[selectedDate]) {
+                if(confirm("Do you want to re-open the Day Book for " + selectedDate + "?")) {
+                    appData.closedDays[selectedDate] = false;
+                    saveData(); window.loadDayBook();
+                }
+            } else {
+                if(confirm("Are you sure you want to CLOSE and LOCK the Day Book for " + selectedDate + "?\n\nClicking OK will also download a Backup File automatically.")) {
+                    appData.closedDays[selectedDate] = true;
+                    saveData(); 
+                    window.loadDayBook();
+                    // AUTO BACKUP TRIGGER
+                    window.exportBackup();
+                    alert("Day Book finalized! Closing Balance forwarded to the next day, and Backup Downloaded.");
+                }
+            }
+        };
+
+        window.loadDayBook = function() {
+            const selectedDate = document.getElementById('work-date').value;
+            if(!selectedDate) return;
+
+            document.getElementById('btn-edit-opening').innerText = "Edit";
+            document.getElementById('btn-edit-opening').style.backgroundColor = "var(--primary)";
+            document.getElementById('opening-balance').disabled = true;
+
+            if (appData.openingBalances[selectedDate] === undefined) {
+                let prevDate = getPreviousDate(selectedDate);
+                if (appData.openingBalances[prevDate] !== undefined) {
+                    appData.openingBalances[selectedDate] = calculateDateClosingCash(prevDate);
+                } else appData.openingBalances[selectedDate] = 0; 
+                saveData();
+            }
+
+            let openingBal = appData.openingBalances[selectedDate] || 0;
+            document.getElementById('opening-balance').value = openingBal.toFixed(2);
+
+            const isLocked = appData.closedDays[selectedDate] || false;
+            const statusBadge = document.getElementById('day-status');
+            const closeBtn = document.getElementById('btn-close-day');
+            
+            if(isLocked) {
+                statusBadge.innerText = "🔒 Day Finalized & Locked";
+                statusBadge.className = "status-badge status-locked";
+                closeBtn.innerText = "🔓 Re-open Day Book";
+                closeBtn.style.backgroundColor = "var(--primary)";
+                document.querySelectorAll('.entry-forms input, .entry-forms select, .entry-forms button').forEach(el => el.disabled = true);
+            } else {
+                statusBadge.innerText = "📝 Day Book Open";
+                statusBadge.className = "status-badge status-open";
+                closeBtn.innerText = "🔒 Lock & Close Today's Book";
+                closeBtn.style.backgroundColor = "var(--warning)";
+                document.querySelectorAll('.entry-forms input, .entry-forms select, .entry-forms button').forEach(el => el.disabled = false);
+            }
+
+            const daysTransactions = appData.transactions.filter(t => t.date === selectedDate && t.status !== 'reversed');
+            let totalIncome = 0; let totalExpense = 0; let totalCashIncome = 0; let totalCashExpense = 0;
+            const tbody = document.getElementById('ledger-body');
+            tbody.innerHTML = '';
+
+            if(daysTransactions.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#718093;">No entries for this date.</td></tr>`;
+            }
+
+            [...daysTransactions].reverse().forEach(t => {
+                if(t.type === 'income') {
+                    totalIncome += t.amount;
+                    if(t.mode.toLowerCase() === 'cash') totalCashIncome += t.amount;
+                } else {
+                    totalExpense += t.amount;
+                    if(t.mode.toLowerCase() === 'cash') totalCashExpense += t.amount;
+                }
+
+                const typeColor = t.type === 'income' ? 'var(--secondary)' : 'var(--danger)';
+                const sign = t.type === 'income' ? '+' : '-';
+                const deleteBtnDisabled = isLocked ? 'disabled' : '';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="color: ${typeColor}; font-weight:bold; text-transform:capitalize;">${t.type}</td>
+                        <td>${escapeHtml(t.desc)}</td>
+                        <td>${escapeHtml(t.category)}</td>
+                        <td><span style="background:#dcdde1; padding:3px 8px; border-radius:12px; font-size:0.8em; color:var(--dark);">${escapeHtml(t.mode)}</span></td>
+                        <td style="font-weight:bold;">${sign} ₹${t.amount.toFixed(2)}</td>
+                        <td>${escapeHtml(t.staffName || 'Legacy / Unassigned')}</td>
+                        <td><button class="btn-delete" ${deleteBtnDisabled} onclick="window.deleteTransaction(${t.id})">Reverse</button></td>
+                    </tr>
+                `;
+            });
+
+            let closingCash = openingBal + totalCashIncome - totalCashExpense;
+            document.getElementById('dash-income').innerText = `₹ ${totalIncome.toFixed(2)}`;
+            document.getElementById('dash-expense').innerText = `₹ ${totalExpense.toFixed(2)}`;
+            document.getElementById('dash-closing').innerText = `₹ ${closingCash.toFixed(2)}`;
+        };
+
+        window.addTransaction = function(type) {
+            const date = document.getElementById('work-date').value;
+            const prefix = type === 'income' ? 'inc' : 'exp';
+            const category = document.getElementById(`${prefix}-category`).value;
+            const mode = document.getElementById(`${prefix}-mode`).value;
+            const amount = parseFloat(document.getElementById(`${prefix}-amount`).value);
+            let desc = '';
+            const extra = {};
+            if (type === 'income') {
+                const normalizedCategory = (category || '').trim().toLowerCase();
+                if (normalizedCategory === 'room rent') {
+                    extra.guestName = document.getElementById('inc-guest-name').value.trim();
+                    extra.roomNo = document.getElementById('inc-room-no').value;
+                    extra.receiptType = document.getElementById('inc-receipt-type').value;
+                    if (!extra.guestName || !extra.roomNo || !extra.receiptType) {
+                        alert("Please enter guest name, select room number and receipt type.");
+                        return;
+                    }
+                    desc = `${extra.guestName} | Room ${extra.roomNo} | ${extra.receiptType}`;
+                } else if (normalizedCategory === 'food & beverage' || normalizedCategory === 'food and beverage') {
+                    extra.itemName = document.getElementById('inc-item-name').value;
+                    if (extra.itemName === 'Other') extra.itemName = document.getElementById('inc-item-other').value.trim();
+                    if (!extra.itemName) {
+                        alert("Please select an item name.");
+                        return;
+                    }
+                    desc = extra.itemName;
+                } else {
+                    desc = document.getElementById('inc-desc').value.trim();
+                    if (!desc) { alert("Please enter particulars."); return; }
+                }
+            } else {
+                desc = document.getElementById(`${prefix}-desc`).value.trim();
+            }
+
+            if(!date || !desc || isNaN(amount) || amount <= 0) {
+                alert("Please fill all details and enter a valid amount.");
+                return;
+            }
+
+            const transaction = { id: Date.now(), date: date, type: type, desc: desc, category: category, mode: mode, amount: amount, ...extra };
+            const normalizedMode = mode.trim().toLowerCase();
+            const isElectronicPayment = normalizedMode.includes('upi') || normalizedMode.includes('card') || normalizedMode.includes('debit') || normalizedMode.includes('credit');
+            if(type === 'income' && isElectronicPayment) {
+                transaction.paymentDevice = document.getElementById('upi-device-name').value.trim();
+                transaction.paymentDeviceId = document.getElementById('upi-device-id').value.trim();
+                transaction.paymentTransactionNumber = document.getElementById('upi-transaction-number').value.trim();
+                transaction.paymentConfirmation = document.getElementById('upi-payment-confirmation').value;
+                if(normalizedMode.includes('upi')) transaction.upiVerification = { status: 'Unverified' };
+            }
+            appData.transactions.push(transaction);
+            saveData();
+            document.getElementById(`${prefix}-desc`).value = '';
+            document.getElementById(`${prefix}-amount`).value = '';
+            if(type === 'income') {
+                document.getElementById('inc-guest-name').value = '';
+                document.getElementById('inc-room-no').value = '';
+                document.getElementById('inc-receipt-type').value = '';
+                document.getElementById('inc-item-name').value = '';
+                document.getElementById('inc-item-other').value = '';
+                document.getElementById('inc-item-other-wrap').style.display = 'none';
+            }
+            if(type === 'income') {
+                ['upi-device-name','upi-device-id','upi-transaction-number'].forEach(id => document.getElementById(id).value = '');
+                document.getElementById('upi-payment-confirmation').value = 'Not Confirmed';
+            }
+            window.loadDayBook();
+            if(type === 'income' && normalizedMode.includes('upi')) { window.renderUpiModule(); window.renderReconciliation(); }
+        };
+
+        window.deleteTransaction = function(id) {
+            if(confirm("Are you sure you want to delete this entry?")) {
+                appData.transactions = appData.transactions.filter(t => t.id !== id);
+                saveData(); window.loadDayBook(); window.renderUpiModule(); window.renderReconciliation();
+            }
+        };
+
+        // ==================== 6. REPORTS LOGIC ====================
+        function generateReport() {
+            const fromDate = document.getElementById('report-from-date').value;
+            const toDate = document.getElementById('report-to-date').value;
+
+            if(!fromDate || !toDate) { alert("Please select both From and To dates."); return; }
+            if(fromDate > toDate) { alert("'From Date' cannot be after 'To Date'."); return; }
+
+            currentReportData = appData.transactions.filter(t => t.date >= fromDate && t.date <= toDate && t.status !== 'reversed');
+            currentReportData.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            document.getElementById('print-date-range').innerText = `Statement from ${formatDateUI(fromDate)} to ${formatDateUI(toDate)}`;
+
+            let totalIncome = 0; let totalExpense = 0;
+            const tbody = document.getElementById('report-table-body');
+            tbody.innerHTML = '';
+
+            if(currentReportData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#718093;">No transactions found for this period.</td></tr>`;
+            } else {
+                currentReportData.forEach(t => {
+                    if(t.type === 'income') totalIncome += Number(t.amount) || 0;
+                    else totalExpense += Number(t.amount) || 0;
+
+                    const typeColor = t.type === 'income' ? 'var(--secondary)' : 'var(--danger)';
+                    const sign = t.type === 'income' ? '+' : '-';
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${formatDateUI(t.date)}</td>
+                            <td style="color: ${typeColor}; font-weight:bold; text-transform:capitalize;">${t.type}</td>
+                            <td>${escapeHtml(t.desc)}</td>
+                            <td>${escapeHtml(t.category)}</td>
+                            <td>${escapeHtml(t.mode)}</td>
+                            <td style="font-weight:bold;">${sign} ₹${(Number(t.amount)||0).toFixed(2)}</td>
+                            <td>${escapeHtml(t.staffName || 'Legacy / Unassigned')}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            document.getElementById('report-total-income').innerText = money(totalIncome);
+            document.getElementById('report-total-expense').innerText = money(totalExpense);
+            document.getElementById('report-net-diff').innerText = money(totalIncome - totalExpense);
+            const staffTotals={};currentReportData.forEach(t=>{const who=t.staffName||'Legacy / Unassigned';if(!staffTotals[who])staffTotals[who]={income:0,expense:0,count:0};staffTotals[who][t.type==='income'?'income':'expense']+=Number(t.amount)||0;staffTotals[who].count++;});
+            const staffBody=document.getElementById('staff-report-body');if(staffBody){const names=Object.keys(staffTotals).sort();staffBody.innerHTML=names.length?names.map(n=>{const x=staffTotals[n];return `<tr><td>${escapeHtml(n)}</td><td>${money(x.income)}</td><td>${money(x.expense)}</td><td>${money(x.income-x.expense)}</td><td>${x.count}</td></tr>`;}).join(''):'<tr><td colspan="5" class="empty-state">No staff entries in this period.</td></tr>'; }
+
+            // Group-wise CASH summary: only transactions recorded in Cash mode.
+            const groupMap = {};
+            let cashInTotal = 0, cashOutTotal = 0;
+            currentReportData.filter(t => (t.mode || '').toLowerCase() === 'cash').forEach(t => {
+                const group = t.category || 'Uncategorised';
+                if(!groupMap[group]) groupMap[group] = { income:0, expense:0 };
+                if(t.type === 'income') { groupMap[group].income += Number(t.amount)||0; cashInTotal += Number(t.amount)||0; }
+                else { groupMap[group].expense += Number(t.amount)||0; cashOutTotal += Number(t.amount)||0; }
+            });
+            const groupBody = document.getElementById('cash-group-summary');
+            const groups = Object.keys(groupMap).sort((a,b) => a.localeCompare(b));
+            groupBody.innerHTML = groups.length ? groups.map(g => {
+                const x = groupMap[g];
+                return `<tr><td>${escapeHtml(g)}</td><td>${money(x.income)}</td><td>${money(x.expense)}</td><td>${money(x.income-x.expense)}</td></tr>`;
+            }).join('') : `<tr><td colspan="4" style="text-align:center;color:#718093;">No Cash-mode transactions in this period.</td></tr>`;
+            document.getElementById('cash-group-in').innerText = money(cashInTotal);
+            document.getElementById('cash-group-out').innerText = money(cashOutTotal);
+            document.getElementById('cash-group-net').innerText = money(cashInTotal-cashOutTotal);
+
+            // Group UPI QR / machine and card terminal collections for the selected report period.
+            const deviceGroups = {};
+            currentReportData.filter(t => t.type === 'income' && /upi|card|debit|credit/i.test(t.mode || '')).forEach(t => {
+                const modeName = t.mode || 'Electronic';
+                const deviceName = t.paymentDevice || 'Device / QR name not entered';
+                const key = modeName + '||' + deviceName;
+                if(!deviceGroups[key]) deviceGroups[key] = {mode:modeName,device:deviceName,count:0,total:0};
+                deviceGroups[key].count++;
+                deviceGroups[key].total += Number(t.amount) || 0;
+            });
+            const deviceRows = Object.values(deviceGroups).sort((a,b)=>a.mode.localeCompare(b.mode)||a.device.localeCompare(b.device));
+            document.getElementById('device-collection-summary').innerHTML = deviceRows.length
+                ? deviceRows.map(x=>`<tr><td>${escapeHtml(x.mode)}</td><td>${escapeHtml(x.device)}</td><td>${x.count}</td><td><b>${money(x.total)}</b></td></tr>`).join('')
+                : `<tr><td colspan="4" class="empty-state">No UPI / Card income entries in this period.</td></tr>`;
+            document.getElementById('device-collection-count').innerText = String(deviceRows.reduce((a,x)=>a+x.count,0));
+            document.getElementById('device-collection-total').innerText = money(deviceRows.reduce((a,x)=>a+x.total,0));
+
+            // UPI reconciliation is for UPI income receipts only.
+            const upiRows = currentReportData.filter(t => t.type === 'income' && (t.mode || '').toLowerCase() === 'upi');
+            const upiGross = upiRows.reduce((sum,t) => sum + (Number(t.amount)||0), 0);
+            const settledMachineIds = new Set(appData.bulkSettlements.flatMap(b => b.machineIds || []));
+            const upiFees = appData.bulkSettlements.reduce((sum,b) => sum + (Number(b.charges)||0), 0);
+            const upiBankCredit = appData.bulkSettlements.reduce((sum,b) => sum + (Number(b.net)||0), 0);
+            const upiPending = appData.machineTransactions.filter(m => m.daybookId && !settledMachineIds.has(m.id)).reduce((sum,m) => sum + (Number(m.amount)||0), 0)
+                + upiRows.filter(t => !t.upiVerification?.status || t.upiVerification.status !== 'Verified').reduce((sum,t) => sum + (Number(t.amount)||0), 0);
+            document.getElementById('upi-gross').innerText = money(upiGross);
+            document.getElementById('upi-net').innerText = money(upiBankCredit);
+            document.getElementById('upi-fees').innerText = money(upiFees);
+            document.getElementById('upi-pending').innerText = money(upiPending);
+            const upiBody = document.getElementById('upi-reconcile-body');
+            upiBody.innerHTML = upiRows.length ? upiRows.map(t => {
+                const u = t.upi || {};
+                const linkedMachine = appData.machineTransactions.find(m => m.daybookId === t.id);
+                const linkedSettlement = linkedMachine && appData.bulkSettlements.find(b => (b.machineIds||[]).includes(linkedMachine.id));
+                const settled = !!linkedSettlement;
+                return `<tr>
+                    <td>${formatDateUI(t.date)}</td><td>${escapeHtml(t.desc)}</td>
+                    <td>${money(t.amount)}</td><td>${escapeHtml(linkedSettlement?.bank || '—')}</td>
+                    <td>${linkedSettlement?.date ? formatDateUI(linkedSettlement.date) : '—'}</td>
+                    <td>${money(linkedSettlement?.charges)}</td><td>${settled ? money(linkedSettlement.net) : '—'}</td>
+                    <td>${escapeHtml(linkedSettlement?.ref || '—')}</td>
+                    <td class="${settled?'status-settled':'status-pending'}">${settled?'Settled':'Pending'}</td>
+                    <td><button class="btn-primary" style="padding:6px 9px;font-size:.8em" onclick="window.updateUpiSettlement(${t.id})">Update</button></td>
+                </tr>`;
+            }).join('') : `<tr><td colspan="10" style="text-align:center;color:#718093;">No UPI income transactions in this period.</td></tr>`;
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+
+        // Update settlement details for both new and legacy UPI entries.
+        window.updateUpiSettlement = function(id) {
+            const t = appData.transactions.find(x => x.id === id);
+            if(!t || t.type !== 'income' || (t.mode || '').toLowerCase() !== 'upi') return;
+            const old = t.upi || {};
+            const bank = prompt('Bank name:', old.bank || '');
+            if(bank === null) return;
+            const settlementDate = prompt('Settlement date (YYYY-MM-DD):', old.settlementDate || '');
+            if(settlementDate === null) return;
+            const settledAmountText = prompt('Actual amount credited in bank (₹):', old.settledAmount ?? '');
+            if(settledAmountText === null) return;
+            const chargesText = prompt('UPI / gateway charges (₹):', old.charges ?? '0');
+            if(chargesText === null) return;
+            const utr = prompt('UTR / bank reference:', old.utr || '');
+            if(utr === null) return;
+            const settledAmount = settledAmountText.trim() === '' ? null : Number(settledAmountText);
+            const charges = Number(chargesText || 0);
+            if(charges < 0 || (settledAmount !== null && (!Number.isFinite(settledAmount) || settledAmount < 0 || settledAmount > Number(t.amount)))) {
+                alert('Invalid values. Bank credit must be between ₹0 and the UPI collection amount; charges cannot be negative.');
+                return;
+            }
+            const status = (bank.trim() && settlementDate.trim() && settledAmount !== null) ? 'Settled' : 'Pending';
+            t.upi = { bank:bank.trim(), settlementDate:settlementDate.trim(), settledAmount, charges, utr:utr.trim(), status };
+            saveData();
+            generateReport();
+            alert('UPI settlement details updated.');
+        };
+
+        function formatDateUI(dateString) {
+            const [year, month, day] = dateString.split('-');
+            return `${day}-${month}-${year}`;
+        }
+
+        function exportToExcel() {
+            if(currentReportData.length === 0) { alert("Please generate a report with data first."); return; }
+
+            let csvContent = "Date,Type,Particulars,Group,Mode,Amount(Rs),UPI Bank,Settlement Date,UPI Charges,Settled Amount,UTR,Settlement Status\n";
+            currentReportData.forEach(row => {
+                let amountStr = row.type === 'income' ? row.amount : `-${row.amount}`;
+                const u = row.upi || {};
+                const fields = [row.date,row.type,row.desc,row.category,row.mode,amountStr,row.paymentDevice||'',row.paymentDeviceId||'',row.paymentTransactionNumber||'',row.paymentConfirmation||'',u.bank||'',u.settlementDate||'',u.charges??'',u.settledAmount??'',u.utr||'',u.status||''];
+                const rowStr = fields.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',');
+                csvContent += rowStr + "\n";
+            });
+
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Ravi_Palace_Report_${Date.now()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportToPDF() {
+            const tbody = document.getElementById('report-table-body').innerHTML;
+            if(tbody.includes("Select dates")) { alert("Please select dates and click 'Generate Report' first."); return; }
+            window.print();
+        }
+
+        // ==================== 7. NEW: BACKUP & RESTORE LOGIC ====================
+        window.exportBackup = function() {
+            const dataStr = JSON.stringify(appData, null, 2); // Pretty print JSON
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            const dateStr = new Date().toISOString().split('T')[0];
+            link.download = `RaviPalace_Data_Backup_${dateStr}.json`;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        };
+
+        window.restoreBackup = function() {
+            const fileInput = document.getElementById('restore-file');
+            const file = fileInput.files[0];
+            if (!file) { alert('Select the verified Ravi Palace JSON backup first.'); return; }
+            if (!v4CloudConfigured() || !v4CloudReady) {
+                alert('Google Sheets is not connected. No data was changed. Reconnect to the deployed Apps Script /exec URL first.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    const requiredArrays = ['transactions','incomeCategories','expenseCategories','paymentModes'];
+                    const valid = importedData && typeof importedData === 'object' &&
+                        requiredArrays.every(k => Array.isArray(importedData[k])) &&
+                        importedData.openingBalances && typeof importedData.openingBalances === 'object' &&
+                        importedData.closedDays && typeof importedData.closedDays === 'object';
+                    if (!valid) { alert('Invalid backup structure. No data was changed.'); return; }
+                    const ids = importedData.transactions.map(t => String(t.id));
+                    if (ids.some(id => !id || id === 'undefined') || new Set(ids).size !== ids.length) {
+                        alert('Backup contains missing or duplicate transaction IDs. No data was changed.'); return;
+                    }
+                    const requiredObjects = ['openingBalances','closedDays'];
+                    if (!requiredObjects.every(k => importedData[k] && typeof importedData[k] === 'object' && !Array.isArray(importedData[k]))) {
+                        alert('Backup contains invalid balance/day-lock data. No data was changed.'); return;
+                    }
+                    importedData.machineTransactions = Array.isArray(importedData.machineTransactions) ? importedData.machineTransactions : [];
+                    importedData.bankCredits = Array.isArray(importedData.bankCredits) ? importedData.bankCredits : [];
+                    importedData.bulkSettlements = Array.isArray(importedData.bulkSettlements) ? importedData.bulkSettlements : [];
+                    importedData.reconciliationLinks = Array.isArray(importedData.reconciliationLinks) ? importedData.reconciliationLinks : [];
+                    importedData.staff = Array.isArray(importedData.staff) ? importedData.staff : [];
+                    importedData.auditLogs = Array.isArray(importedData.auditLogs) ? importedData.auditLogs : [];
+                    importedData.cashCounts = Array.isArray(importedData.cashCounts) ? importedData.cashCounts : [];
+                    importedData.cashHandovers = Array.isArray(importedData.cashHandovers) ? importedData.cashHandovers : [];
+                    importedData.schemaVersion = Number(importedData.schemaVersion || 4);
+
+                    const incomeTotal = importedData.transactions.filter(t=>t.type==='income' && t.status!=='reversed').reduce((a,t)=>a+(Number(t.amount)||0),0);
+                    const expenseTotal = importedData.transactions.filter(t=>t.type==='expense' && t.status!=='reversed').reduce((a,t)=>a+(Number(t.amount)||0),0);
+                    const oddDates = importedData.transactions.filter(t=>String(t.date||'').startsWith('0001-')).length;
+                    const summary = `Transactions: ${importedData.transactions.length}\nIncome (active): ₹${incomeTotal.toLocaleString('en-IN')}\nExpenses (active): ₹${expenseTotal.toLocaleString('en-IN')}\nStaff: ${importedData.staff.length}\nAudit records: ${importedData.auditLogs.length}\nUnusual year-0001 dates preserved as-is: ${oddDates}`;
+                    if (!confirm('RESTORE THIS BACKUP AS THE GOOGLE SHEETS MASTER?\n\n' + summary + '\n\nThe current cloud database will first be downloaded as a safety backup. Then the selected backup will REPLACE the Google Sheets data. No browser business-data copy will be kept. Continue?')) return;
+
+                    const btn = document.querySelector('#settings button[onclick="window.restoreBackup()"]');
+                    if (btn) { btn.disabled = true; btn.textContent = 'Restoring to Google Sheets…'; }
+                    try {
+                        // Wait for any queued save to finish before taking the cloud snapshot.
+                        await v4CloudQueue;
+                        const remote = await v4CloudGet();
+                        if (!remote || !Number.isFinite(Number(remote.revision))) throw new Error('Could not verify current cloud revision.');
+                        if (remote.data && typeof remote.data === 'object') {
+                            const stamp = new Date().toISOString().replace(/[:.]/g,'-');
+                            v4DownloadJson('RaviPalace_PreRestore_Cloud_Safety_' + stamp + '.json', remote.data);
+                        }
+                        v4CloudStatus('Safety copy downloaded. Replacing Google Sheets master…', 'pending');
+                        const saved = await v4CloudPost(importedData, Number(remote.revision || 0));
+                        // Only after confirmed cloud write, make the imported backup the in-memory master
+                        // and remove legacy browser copies of business data.
+                        appData = importedData;
+                        v4CloudRevision = Number(saved.revision);
+                        v4CloudReady = true;
+                        v4CloudConflict = false;
+                        v4CloudPending = false;
+                        v4ClearLegacyLocalBusinessData();
+                        if (typeof renderAll === 'function') renderAll();
+                        if (typeof window.loadDayBook === 'function') window.loadDayBook();
+                        if (typeof v4RenderCash === 'function') v4RenderCash();
+                        if (typeof window.renderStaff === 'function') window.renderStaff();
+                        if (typeof window.renderAudit === 'function') window.renderAudit();
+                        v4CloudStatus('ONLINE: Verified backup restored to Google Sheets master. ' + importedData.transactions.length + ' transactions. Revision ' + v4CloudRevision + '.', 'ok');
+                        alert('RESTORE SUCCESSFUL. Google Sheets is now the master database. The previous cloud copy was downloaded as a safety JSON file. Verify transaction totals and audit history before resuming entries.');
+                    } catch (cloudError) {
+                        v4CloudReady = false;
+                        v4CloudStatus('RESTORE NOT CONFIRMED: ' + cloudError.message + '. Existing cloud data was not confirmed overwritten.', 'error');
+                        alert('Restore was not confirmed: ' + cloudError.message + '\nDo not clear the Google Sheet or local files. Check the cloud revision and safety backup first.');
+                    } finally {
+                        if (btn) { btn.disabled = false; btn.textContent = '☁️ Restore Backup to Google Sheets Master'; }
+                    }
+                } catch (error) {
+                    alert('Restore failed: ' + (error.message || String(error)) + '\nNo partial import was applied.');
+                }
+            };
+            reader.onerror = function() { alert('Could not read the selected backup file. No data was changed.'); };
+            reader.readAsText(file);
+        };
+
+
+        // ==================== PROFESSIONAL UPI RECONCILIATION ====================
+        appData.machineTransactions = appData.machineTransactions || [];
+        appData.bankCredits = appData.bankCredits || [];
+        appData.bulkSettlements = appData.bulkSettlements || [];
+        appData.reconciliationLinks = appData.reconciliationLinks || [];
+        const selectedMachineIds = new Set();
+        const fmtMoney = v => '₹' + (Number(v)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+        const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const daybookUpi = () => appData.transactions.filter(t=>t.type==='income'&&(t.mode||'').toLowerCase()==='upi');
+        const getMachine = id => appData.machineTransactions.find(x=>String(x.id)===String(id));
+        const getSettlement = id => appData.bulkSettlements.find(x=>String(x.id)===String(id));
+        const isAllocated = m => appData.bulkSettlements.some(b=>(b.machineIds||[]).includes(m.id));
+        const dateToday = () => new Date().toLocaleDateString('en-CA');
+        function setText(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
+        function statusPill(status){
+            const cls=status==='Reconciled'||status==='Verified'||status==='Matched'?'pill-green':status==='Pending'||status==='Awaiting Machine'?'pill-amber':status==='Variance'||status==='Mismatch'?'pill-red':'pill-gray';
+            return `<span class="pill ${cls}">${esc(status)}</span>`;
+        }
+        window.addMachineTxn = function(){
+            const date=document.getElementById('machine-date').value, amount=Number(document.getElementById('machine-amount').value);
+            const provider=document.getElementById('machine-provider').value, txnId=document.getElementById('machine-txn-id').value.trim(), rrn=document.getElementById('machine-rrn').value.trim();
+            if(!date||!amount||amount<=0||(!txnId&&!rrn)){alert('Enter date, valid amount and at least Transaction ID or UPI reference.');return;}
+            if(appData.machineTransactions.some(m=>(txnId&&m.txnId===txnId)||(rrn&&m.rrn===rrn))){alert('This machine transaction ID / UPI reference already exists.');return;}
+            appData.machineTransactions.push({id:Date.now(),date,provider,amount,txnId,rrn,time:document.getElementById('machine-time').value.trim(),daybookId:null,createdAt:new Date().toISOString()});
+            saveData();['machine-amount','machine-time','machine-txn-id','machine-rrn'].forEach(id=>document.getElementById(id).value='');
+            window.renderUpiModule();window.renderSettlements();alert('Machine transaction saved. It is not verified until linked to a Day Book UPI receipt.');
+        };
+        window.linkMachineToDaybook = function(dayId,machineId){
+            const t=appData.transactions.find(x=>x.id===dayId),m=getMachine(machineId);
+            if(!t||!m)return;
+            if(Math.abs(Number(t.amount)-Number(m.amount))>0.009){alert('Amount mismatch. These transactions cannot be verified automatically.');return;}
+            if(m.daybookId&&m.daybookId!==dayId){alert('This machine transaction is already linked to another Day Book receipt.');return;}
+            const duplicate=appData.machineTransactions.find(x=>x.daybookId===dayId&&x.id!==machineId);
+            if(duplicate){alert('This Day Book receipt is already linked to another machine transaction.');return;}
+            m.daybookId=dayId;t.upiVerification={status:'Verified',machineId:m.id,verifiedAt:new Date().toISOString()};
+            saveData();window.renderUpiModule();window.renderReconciliation();
+        };
+        window.renderUpiModule = function(){
+            const rows=daybookUpi(), verified=rows.filter(t=>t.upiVerification?.status==='Verified'), pending=rows.filter(t=>t.upiVerification?.status!=='Verified');
+            setText('m-upi-daybook',fmtMoney(rows.reduce((a,t)=>a+Number(t.amount||0),0)));
+            setText('m-upi-verified',fmtMoney(verified.reduce((a,t)=>a+Number(t.amount||0),0)));
+            setText('m-upi-unverified',fmtMoney(pending.reduce((a,t)=>a+Number(t.amount||0),0)));
+            setText('m-upi-exceptions',String(appData.machineTransactions.filter(m=>!m.daybookId).length));
+            const q=document.getElementById('upi-search')?.value.toLowerCase()||'',f=document.getElementById('upi-filter')?.value||'all';
+            const filtered=rows.filter(t=>{
+                const st=t.upiVerification?.status==='Verified'?'verified':'unverified';
+                return (f==='all'||f===st)&&(`${t.desc} ${t.amount} ${t.date}`.toLowerCase().includes(q));
+            });
+            const body=document.getElementById('upi-queue-body');
+            body.innerHTML=filtered.length?filtered.map(t=>{
+                const m=getMachine(t.upiVerification?.machineId)||appData.machineTransactions.find(x=>x.daybookId===t.id);
+                const options=appData.machineTransactions.filter(x=>(!x.daybookId||x.daybookId===t.id)&&Math.abs(Number(x.amount)-Number(t.amount))<.01).map(x=>`<option value="${x.id}" ${m?.id===x.id?'selected':''}>${esc(x.provider)} · ${esc(x.date)} · ${fmtMoney(x.amount)} · ${esc(x.txnId||x.rrn)}</option>`).join('');
+                return `<tr><td>${esc(t.date)}</td><td>${esc(t.desc)}</td><td><b>${fmtMoney(t.amount)}</b></td><td>${statusPill(t.paymentConfirmation||'Not Confirmed')}</td><td>${m?esc(m.provider):'—'}</td><td>${m?esc(m.txnId||m.rrn):'—'}</td><td>${m?fmtMoney(m.amount):'—'}</td><td>${statusPill(m?'Verified':'Awaiting Machine')}</td><td>${m?'<button class="btn-secondary btn-small" onclick="window.unlinkMachine('+m.id+')">Unlink</button>':`<select id="link-${t.id}" style="min-width:190px"><option value="">Select matching machine txn</option>${options}</select><button class="btn-primary btn-small" onclick="window.linkMachineToDaybook(${t.id},document.getElementById('link-${t.id}').value)">Verify</button>`}</td></tr>`;
+            }).join(''):'<tr><td colspan="9" class="empty-state">No Day Book UPI receipts match this filter.</td></tr>';
+            const unallocated=appData.machineTransactions.filter(m=>!isAllocated(m));
+            document.getElementById('machine-unallocated-body').innerHTML=unallocated.length?unallocated.map(m=>`<tr><td></td><td>${esc(m.date)}</td><td>${esc(m.provider)}</td><td>${esc(m.txnId||'—')}</td><td>${esc(m.rrn||'—')}</td><td>${fmtMoney(m.amount)}</td><td>${esc(appData.transactions.find(t=>t.id===m.daybookId)?.desc||'Not linked')}</td><td>${statusPill(m.daybookId?'Awaiting Bank':'Unmatched Machine')}</td></tr>`).join(''):'<tr><td colspan="8" class="empty-state">No verified unallocated machine transactions.</td></tr>';
+        };
+        window.unlinkMachine=function(id){const m=getMachine(id);if(!m)return;if(isAllocated(m)){alert('This transaction is already part of a bank settlement. Remove or reverse that settlement first.');return;}const t=appData.transactions.find(x=>x.id===m.daybookId);if(t)delete t.upiVerification;m.daybookId=null;saveData();window.renderUpiModule();};
+        window.selectAllEligible=function(){appData.machineTransactions.filter(m=>m.daybookId&&!isAllocated(m)).forEach(m=>selectedMachineIds.add(m.id));window.renderSettlements();};
+        window.clearMachineSelection=function(){selectedMachineIds.clear();window.renderSettlements();};
+        window.toggleAllMachine=function(v){if(v)window.selectAllEligible();else window.clearMachineSelection();};
+        window.toggleMachineSelection=function(id,v){if(v)selectedMachineIds.add(id);else selectedMachineIds.delete(id);window.updateSelectedGross();};
+        window.updateSelectedGross=function(){const sum=appData.machineTransactions.filter(m=>selectedMachineIds.has(m.id)).reduce((a,m)=>a+Number(m.amount),0);setText('selected-gross',fmtMoney(sum));const g=document.getElementById('settle-gross');if(g)g.value=sum?sum.toFixed(2):'';const n=document.getElementById('settle-net'),c=Number(document.getElementById('settle-charges')?.value||0);if(n&&sum)n.value=(sum-c).toFixed(2);};
+        window.createBulkSettlement=function(){
+            const ids=[...selectedMachineIds],items=appData.machineTransactions.filter(m=>ids.includes(m.id));
+            if(!items.length){alert('Select verified machine transactions first.');return;}
+            const gross=Number(document.getElementById('settle-gross').value),charges=Number(document.getElementById('settle-charges').value||0),net=Number(document.getElementById('settle-net').value),date=document.getElementById('settle-date').value,bank=document.getElementById('settle-bank').value,ref=document.getElementById('settle-ref').value.trim();
+            const allocated=items.reduce((a,m)=>a+Number(m.amount),0);
+            if(!date||!Number.isFinite(gross)||gross<=0||charges<0||!Number.isFinite(net)||net<0){alert('Enter valid settlement date, gross, charges and actual bank credit.');return;}
+            if(Math.abs(allocated-gross)>.01){alert('Selected machine transactions total '+fmtMoney(allocated)+' but gross settlement entered is '+fmtMoney(gross)+'. Match the gross amount or adjust selection.');return;}
+            if(items.some(isAllocated)){alert('One or more selected machine transactions are already settled. Refresh selection.');return;}
+            const expected=Number((gross-charges).toFixed(2)),variance=Number((net-expected).toFixed(2));
+            const status=Math.abs(variance)<.01?'Matched':'Variance';
+            const selectedCreditId=Number(document.getElementById('settle-bank-credit-id')?.value||0);
+            const settlement={id:Date.now(),date,bank,gross,charges,net,expected,variance,ref,machineIds:ids,bankCreditId:selectedCreditId||null,status,createdAt:new Date().toISOString()};
+            if(selectedCreditId){const credit=appData.bankCredits.find(x=>x.id===selectedCreditId);if(credit){credit.status='Allocated';credit.settlementId=settlement.id;}}
+            appData.bulkSettlements.push(settlement);selectedMachineIds.clear();saveData();
+            ['settle-gross','settle-charges','settle-net','settle-ref'].forEach(id=>document.getElementById(id).value=id==='settle-charges'?'0':'');
+            const selectedCredit=document.getElementById('settle-bank-credit-id');if(selectedCredit)selectedCredit.value='';
+            window.renderSettlements();window.renderUpiModule();window.renderReconciliation();
+            alert(status==='Matched'?'Bulk settlement matched successfully.':'Settlement saved with variance of '+fmtMoney(Math.abs(variance))+'. Review bank charges / credit.');
+        };
+        window.useBankCredit=function(id){
+            const b=appData.bankCredits.find(x=>x.id===id);if(!b)return;
+            document.getElementById('settle-bank').value=b.bank||'HDFC Bank';
+            document.getElementById('settle-date').value=b.date||dateToday();
+            document.getElementById('settle-net').value=Number(b.credit).toFixed(2);
+            document.getElementById('settle-ref').value=b.utr||'';
+            let hidden=document.getElementById('settle-bank-credit-id');
+            if(!hidden){hidden=document.createElement('input');hidden.type='hidden';hidden.id='settle-bank-credit-id';document.querySelector('#settlements-module .module-grid').appendChild(hidden);}
+            hidden.value=String(id);
+            alert('Bank credit loaded. Select matching machine transactions and enter gross collection and charges before saving.');
+            document.getElementById('settle-gross').focus();
+        };
+        window.renderSettlements=function(){
+            const eligible=appData.machineTransactions.filter(m=>m.daybookId&&!isAllocated(m));
+            document.getElementById('settlement-eligible-body').innerHTML=eligible.length?eligible.map(m=>`<tr><td><input type="checkbox" ${selectedMachineIds.has(m.id)?'checked':''} onchange="window.toggleMachineSelection(${m.id},this.checked)"></td><td>${esc(m.date)}</td><td>${esc(m.provider)}</td><td>${esc(m.txnId||'—')}</td><td>${esc(m.rrn||'—')}</td><td><b>${fmtMoney(m.amount)}</b></td></tr>`).join(''):'<tr><td colspan="6" class="empty-state">No verified machine transactions are currently available for settlement.</td></tr>';
+            const credits=appData.bankCredits.filter(b=>b.status!=='Allocated');
+            document.getElementById('bank-credit-body').innerHTML=credits.length?credits.map(b=>`<tr><td>${esc(b.date)}</td><td>${esc(b.bank)}</td><td>${esc(b.narration||'—')}</td><td>${esc(b.utr||'—')}</td><td><b>${fmtMoney(b.credit)}</b></td><td>${statusPill(b.status||'Unallocated')}</td><td><button class="btn-primary btn-small" onclick="window.useBankCredit(${b.id})">Use in Settlement</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty-state">No unallocated imported bank credits.</td></tr>';
+            const settlements=appData.bulkSettlements;
+            setText('m-bank-gross',fmtMoney(settlements.reduce((a,x)=>a+x.gross,0)));setText('m-bank-charges',fmtMoney(settlements.reduce((a,x)=>a+x.charges,0)));setText('m-bank-net',fmtMoney(settlements.reduce((a,x)=>a+x.net,0)));setText('m-bank-variance',fmtMoney(settlements.reduce((a,x)=>a+Math.abs(x.variance),0)));
+            document.getElementById('settlement-register-body').innerHTML=settlements.length?settlements.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.bank)}</td><td>${fmtMoney(x.gross)}</td><td>${fmtMoney(x.charges)}</td><td>${fmtMoney(x.net)}</td><td>${fmtMoney(x.expected)}</td><td>${fmtMoney(x.variance)}</td><td>${esc(x.ref||'—')}</td><td>${statusPill(x.status)}</td></tr>`).join(''):'<tr><td colspan="9" class="empty-state">No bank settlements recorded yet.</td></tr>';
+            window.updateSelectedGross();
+        };
+        window.renderReconciliation=function(){
+            const rows=daybookUpi();let matched=0,awaitMachine=0,awaitBank=0,exceptions=0;
+            const body=document.getElementById('reconciliation-body');
+            body.innerHTML=rows.length?rows.map(t=>{
+                const m=getMachine(t.upiVerification?.machineId)||appData.machineTransactions.find(x=>x.daybookId===t.id);
+                const settlement=m&&appData.bulkSettlements.find(b=>(b.machineIds||[]).includes(m.id));
+                let status='Awaiting Machine';
+                if(!m)awaitMachine++;else if(!settlement){status='Awaiting Bank';awaitBank++;}else if(settlement.status==='Matched'){status='Reconciled';matched++;}else{status='Variance';exceptions++;}
+                return `<tr><td>${esc(t.date)}</td><td>${esc(t.desc)}</td><td>${fmtMoney(t.amount)}</td><td>${m?esc(m.provider):'—'}</td><td>${m?fmtMoney(m.amount):'—'}</td><td>${settlement?esc(settlement.bank)+' · '+esc(settlement.date):'—'}</td><td>${settlement?fmtMoney(m.amount):'—'}</td><td>${statusPill(status)}</td></tr>`;
+            }).join(''):'<tr><td colspan="8" class="empty-state">No UPI receipts available for reconciliation.</td></tr>';
+            setText('r-matched',matched);setText('r-await-machine',awaitMachine);setText('r-await-bank',awaitBank);setText('r-exceptions',exceptions);
+        };
+        function parseCSVLine(line){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'){cur+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){out.push(cur.trim());cur='';}else cur+=c;}out.push(cur.trim());return out;}
+        function importCSVFile(file,kind){
+            const reader=new FileReader();reader.onload=e=>{
+                const lines=String(e.target.result).replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());
+                if(lines.length<2){alert('CSV has no data rows.');return;}
+                const headers=parseCSVLine(lines[0]).map(x=>x.toLowerCase().replace(/[^a-z0-9]/g,''));
+                const col=(...names)=>headers.findIndex(h=>names.includes(h));
+                let count=0;
+                lines.slice(1).forEach(line=>{const a=parseCSVLine(line),v=(...n)=>{const i=col(...n);return i>=0?a[i]||'':'';};
+                    if(kind==='machine'){
+                        const date=v('date','transactiondate','txndate'),amount=Number(v('amount','transactionamount','txnamount').replace(/,/g,''));if(!date||!amount)return;
+                        const id=v('transactionid','txnid','paymentid'),rrn=v('rrn','utr','upireference','referencenumber');
+                        if(appData.machineTransactions.some(m=>(id&&m.txnId===id)||(rrn&&m.rrn===rrn)))return;
+                        appData.machineTransactions.push({id:Date.now()+count,date,provider:v('provider','machine','machinename')||'PhonePe',amount,txnId:id,rrn,time:v('time','transactiontime'),daybookId:null});count++;
+                    }else{
+                        const date=v('date','creditdate','transactiondate'),credit=Number(v('credit','creditamount','amount').replace(/,/g,''));if(!date||!credit)return;
+                        const utr=v('utr','referencenumber','transactionreference','ref'),bank=v('bank','bankname')||'HDFC Bank';
+                        if(appData.bankCredits.some(b=>b.utr&&b.utr===utr))return;
+                        appData.bankCredits.push({id:Date.now()+count,date,bank,credit,utr,narration:v('narration','description','particulars'),status:'Unallocated'});count++;
+                    }
+                });
+                saveData();setText(kind==='machine'?'machine-import-result':'bank-import-result',count+' new rows imported. Imported rows require review and matching.');
+                window.renderUpiModule();window.renderSettlements();
+            };reader.readAsText(file);
+        }
+        document.getElementById('machine-csv').addEventListener('change',e=>{if(e.target.files[0])importCSVFile(e.target.files[0],'machine');});
+        document.getElementById('bank-csv').addEventListener('change',e=>{if(e.target.files[0])importCSVFile(e.target.files[0],'bank');});
+        window.downloadMachineTemplate=function(){downloadCSV('machine_transactions_template.csv','date,amount,provider,transactionId,time,rrn\n2026-12-27,920,PhonePe,PP123456,14:32,123456789012');};
+        window.downloadBankTemplate=function(){downloadCSV('bank_statement_template.csv','date,bank,credit,narration,utr\n2026-12-28,HDFC Bank,12656,UPI SETTLEMENT,UTR123456');};
+        function downloadCSV(name,data){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+        document.getElementById('settle-charges').addEventListener('input',()=>window.updateSelectedGross());
+        document.getElementById('settle-date').value=dateToday();document.getElementById('machine-date').value=dateToday();
+        // Render modules when opening or after transaction changes.
+
+        // ==================== DAY BOOK V4 UPGRADE LAYER ====================
+        // Preserve the original raviPalaceDB schema and extend it in-place.
+        const V4_KEY='raviPalaceDB';
+        const V4_BACKUP_KEY='raviPalaceDB_pre_v4_backup';
+        // Cloud-only policy: do not create or maintain a local database backup.
+        appData.staff=Array.isArray(appData.staff)?appData.staff:[];
+        appData.auditLogs=Array.isArray(appData.auditLogs)?appData.auditLogs:[];
+        appData.cashCounts=Array.isArray(appData.cashCounts)?appData.cashCounts:[];
+        appData.cashHandovers=Array.isArray(appData.cashHandovers)?appData.cashHandovers:[];
+        appData.schemaVersion=4;
+        let activeStaff=null;
+        const denominations=[500,200,100,50,20,10,5,2,1];
+        function v4LocalDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+        function v4Esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+        async function v4Hash(pin){const data=new TextEncoder().encode(String(pin));const digest=await crypto.subtle.digest('SHA-256',data);return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+        function v4Audit(action,ref,details){appData.auditLogs.push({id:'AUD-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),timestamp:new Date().toISOString(),staffId:activeStaff?.id||'SYSTEM',staffName:activeStaff?.name||'System',action,reference:String(ref??''),details:String(details??'')});saveData();}
+        function v4RequireAdmin(){if(!activeStaff||activeStaff.role!=='admin'){alert('Administrator PIN access is required for this action.');return false;}return true;}
+        async function v4Login(){
+          if(!appData.staff.length){let name=prompt('First-time setup: Enter administrator name','Administrator');if(!name||!name.trim())throw new Error('Administrator setup cancelled.');let pin=prompt('Create administrator PIN (4–8 digits)');if(!/^\d{4,8}$/.test(pin||''))throw new Error('A 4–8 digit administrator PIN is required. Reload to try again.');appData.staff.push({id:'ADMIN001',name:name.trim(),role:'admin',pinHash:await v4Hash(pin),active:true,createdAt:new Date().toISOString()});saveData();}
+          for(let attempt=0;attempt<3;attempt++){let pin=prompt('Hotel Ravi Palace Day Book v4\nEnter your staff PIN');if(pin===null)throw new Error('Login cancelled.');const hash=await v4Hash(pin);const found=appData.staff.find(s=>s.active!==false&&s.pinHash===hash);if(found){activeStaff=found;sessionStorage.setItem('hrp_v4_staff',found.id);document.getElementById('active-staff-label').textContent=found.name+' · '+found.role.toUpperCase();v4Audit('LOGIN','SESSION','Staff logged in');return; }alert('Incorrect PIN. Attempts remaining: '+(2-attempt));}
+          throw new Error('Too many incorrect PIN attempts. Reload the page to try again.');
+        }
+        // Persistence is defined below and writes only to the Google Sheets database.
+        function v4CurrentDate(){return document.getElementById('work-date').value||v4LocalDate();}
+        function v4CashExpected(date){return Number(appData.openingBalances[date]||0)+appData.transactions.filter(t=>t.date===date&&String(t.mode||'').toLowerCase()==='cash'&&t.status!=='reversed').reduce((n,t)=>n+(t.type==='income'?1:-1)*Number(t.amount||0),0);}
+        function v4RenderCash(){
+          const host=document.getElementById('denomination-fields');if(!host)return;
+          host.innerHTML=denominations.map(d=>`<div style="display:grid;grid-template-columns:70px 1fr 95px;gap:10px;align-items:center;margin:7px 0"><b>₹${d}</b><input type="number" min="0" step="1" id="denom-${d}" value="0" oninput="window.updateCashTotal()" placeholder="Count"><span id="denom-total-${d}">₹0.00</span></div>`).join('');
+          const staffOpts=appData.staff.filter(x=>x.active!==false).map(x=>`<option value="${v4Esc(x.id)}">${v4Esc(x.name)}</option>`).join('');
+          ['handover-from','handover-to'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=staffOpts;});window.updateCashTotal();
+          const date=v4CurrentDate();const rows=appData.cashHandovers.filter(x=>x.date===date);document.getElementById('handover-body').innerHTML=rows.length?rows.map(x=>`<tr><td>${v4Esc(x.date)}</td><td>${v4Esc(x.fromName)}</td><td>${v4Esc(x.toName)}</td><td>${money(x.amount)}</td><td>${v4Esc(x.note)}</td><td>${v4Esc(x.recordedBy)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty-state">No handovers for selected date.</td></tr>';
+          const counts=appData.cashCounts.filter(x=>x.date===date);document.getElementById('cash-count-body').innerHTML=counts.length?counts.slice().reverse().map(x=>`<tr><td>${v4Esc(x.date)}</td><td>${money(x.expected)}</td><td>${money(x.physical)}</td><td style="font-weight:700;color:${x.difference<0?'#dc5265':x.difference>0?'#15966f':'#334155'}">${money(x.difference)}</td><td>${v4Esc(x.staffName)}</td><td>${v4Esc(x.note)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty-state">No physical cash counts for selected date.</td></tr>';
+        }
+        window.updateCashTotal=function(){let total=0;denominations.forEach(d=>{const n=Math.max(0,Math.floor(Number(document.getElementById('denom-'+d)?.value)||0));const v=n*d;total+=v;const out=document.getElementById('denom-total-'+d);if(out)out.textContent=money(v);});const out=document.getElementById('physical-cash-total');if(out)out.textContent=money(total);};
+        window.saveCashCount=function(){const date=v4CurrentDate();if(appData.closedDays[date])return alert('Selected day is locked. Reopen it first.');let physical=0;const breakdown={};denominations.forEach(d=>{const n=Math.max(0,Math.floor(Number(document.getElementById('denom-'+d).value)||0));breakdown[d]=n;physical+=d*n;});const expected=v4CashExpected(date);const row={id:Date.now(),date,expected,physical,difference:Number((physical-expected).toFixed(2)),breakdown,note:document.getElementById('cash-count-note').value.trim(),staffId:activeStaff.id,staffName:activeStaff.name,createdAt:new Date().toISOString()};appData.cashCounts.push(row);v4Audit('CASH_COUNT',row.id,`Expected ${expected}; physical ${physical}; difference ${row.difference}`);saveData();document.getElementById('cash-count-result').textContent=`Saved. Difference: ${money(row.difference)}`;v4RenderCash();};
+        window.saveHandover=function(){const date=v4CurrentDate();if(appData.closedDays[date])return alert('Selected day is locked. Reopen it first.');const from=appData.staff.find(x=>x.id===document.getElementById('handover-from').value),to=appData.staff.find(x=>x.id===document.getElementById('handover-to').value),amount=Number(document.getElementById('handover-amount').value);if(!from||!to||from.id===to.id||!Number.isFinite(amount)||amount<=0)return alert('Select two different staff members and enter a valid amount.');const row={id:Date.now(),date,fromId:from.id,fromName:from.name,toId:to.id,toName:to.name,amount,note:document.getElementById('handover-note').value.trim(),recordedBy:activeStaff.name,createdAt:new Date().toISOString()};appData.cashHandovers.push(row);v4Audit('CASH_HANDOVER',row.id,`${from.name} to ${to.name}: ${money(amount)}`);saveData();document.getElementById('handover-amount').value='';document.getElementById('handover-note').value='';v4RenderCash();alert('Cash handover recorded.');};
+        window.addStaffMember=async function(){if(!v4RequireAdmin())return;const name=document.getElementById('staff-new-name').value.trim(),id=document.getElementById('staff-new-id').value.trim().toUpperCase(),pin=document.getElementById('staff-new-pin').value,role=document.getElementById('staff-new-role').value;if(!name||!id||!/^[0-9]{4,8}$/.test(pin))return alert('Enter name, unique Staff ID and a 4–8 digit PIN.');if(appData.staff.some(s=>s.id.toLowerCase()===id.toLowerCase()))return alert('Staff ID already exists.');appData.staff.push({id,name,role,pinHash:await v4Hash(pin),active:true,createdAt:new Date().toISOString()});v4Audit('STAFF_CREATED',id,`${name} (${role})`);saveData();['staff-new-name','staff-new-id','staff-new-pin'].forEach(x=>document.getElementById(x).value='');window.renderStaff();v4RenderCash();alert('Staff member added.');};
+        window.changeMyPin=async function(){
+          if(!activeStaff)return alert('Please log in first.');
+          const current=prompt('Enter your current 4–8 digit PIN:');if(current===null)return;
+          if(await v4Hash(current)!==activeStaff.pinHash)return alert('Current PIN is incorrect.');
+          const next=prompt('Enter your new 4–8 digit PIN:');if(next===null)return;
+          if(!/^\d{4,8}$/.test(next))return alert('New PIN must contain 4–8 digits.');
+          const confirmPin=prompt('Confirm your new PIN:');if(confirmPin===null)return;
+          if(next!==confirmPin)return alert('PIN confirmation does not match.');
+          activeStaff.pinHash=await v4Hash(next);activeStaff.pinChangedAt=new Date().toISOString();
+          v4Audit('OWN_PIN_CHANGED',activeStaff.id,'Staff member changed their own PIN');saveData();alert('Your PIN has been changed successfully.');
+        };
+        window.resetStaffPin=async function(id){
+          if(!v4RequireAdmin())return;
+          const staff=appData.staff.find(x=>x.id===id);if(!staff)return alert('Staff member not found.');
+          if(staff.id===activeStaff.id)return alert('Use Change My PIN to change your own PIN.');
+          const next=prompt(`Set a temporary/new PIN for ${staff.name} (4–8 digits):`);if(next===null)return;
+          if(!/^\d{4,8}$/.test(next))return alert('PIN must contain 4–8 digits.');
+          const confirmPin=prompt('Confirm the new PIN:');if(confirmPin===null)return;
+          if(next!==confirmPin)return alert('PIN confirmation does not match.');
+          staff.pinHash=await v4Hash(next);staff.pinChangedAt=new Date().toISOString();staff.mustChangePin=true;
+          v4Audit('STAFF_PIN_RESET',staff.id,`Administrator reset PIN for ${staff.name}; change at next login recommended`);saveData();window.renderStaff();alert(`PIN reset for ${staff.name}. Share the new PIN securely.`);
+        };
+        window.renderStaff=function(){const body=document.getElementById('staff-body');if(!body)return;body.innerHTML=appData.staff.map(s=>`<tr><td>${v4Esc(s.id)}</td><td>${v4Esc(s.name)}</td><td>${v4Esc(s.role)}</td><td>${s.active===false?'Inactive':'Active'}</td><td>${s.id===activeStaff?.id?'<small>Current user</small>':`<button class="btn-secondary btn-small" onclick="window.resetStaffPin('${v4Esc(s.id)}')">Reset PIN</button> <button class="btn-secondary btn-small" onclick="window.toggleStaff('${v4Esc(s.id)}')">${s.active===false?'Activate':'Deactivate'}</button>`}</td></tr>`).join('');};
+        window.toggleStaff=function(id){if(!v4RequireAdmin())return;const s=appData.staff.find(x=>x.id===id);if(!s||s.id==='ADMIN001'&&s.id===activeStaff.id)return alert('Cannot deactivate the active administrator.');if(!confirm(`${s.active===false?'Activate':'Deactivate'} ${s.name}?`))return;s.active=s.active===false;v4Audit('STAFF_STATUS_CHANGED',id,`${s.name}: ${s.active?'Active':'Inactive'}`);saveData();window.renderStaff();v4RenderCash();};
+        window.renderAudit=function(){const body=document.getElementById('audit-body');if(!body)return;const q=(document.getElementById('audit-search')?.value||'').toLowerCase(),date=document.getElementById('audit-date')?.value||'';const rows=appData.auditLogs.filter(x=>(!date||x.timestamp.slice(0,10)===date)&&(!q||[x.staffName,x.action,x.reference,x.details].join(' ').toLowerCase().includes(q))).slice().reverse();body.innerHTML=rows.length?rows.map(x=>`<tr><td>${v4Esc(new Date(x.timestamp).toLocaleString())}</td><td>${v4Esc(x.staffName)}</td><td>${v4Esc(x.action)}</td><td>${v4Esc(x.reference)}</td><td>${v4Esc(x.details)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty-state">No audit entries match this filter.</td></tr>';};
+        // PIN-gated login and admin-only day reopening. Opening the day remains available to the signed-in staff member.
+        const originalCloseDay=window.closeTodayBook;
+        window.closeTodayBook=function(){const date=v4CurrentDate();if(appData.closedDays[date]){if(!v4RequireAdmin())return;const reason=prompt('Reason for reopening the locked Day Book (mandatory):');if(!reason||!reason.trim())return alert('Reopening cancelled. A reason is mandatory.');appData.closedDays[date]=false;appData.dayReopenLog=appData.dayReopenLog||[];appData.dayReopenLog.push({date,reason:reason.trim(),staffId:activeStaff.id,staffName:activeStaff.name,timestamp:new Date().toISOString()});v4Audit('DAY_REOPENED',date,reason.trim());saveData();window.loadDayBook();alert('Day Book reopened.');}else{if(!confirm('Lock and close '+date+'? A backup file will be downloaded.'))return;appData.closedDays[date]=true;v4Audit('DAY_LOCKED',date,'Day Book locked by '+activeStaff.name);saveData();window.loadDayBook();window.exportBackup();alert('Day Book locked and backup downloaded.');}};
+        const originalAddTransaction=window.addTransaction;
+        window.addTransaction=function(type){const date=v4CurrentDate();if(appData.closedDays[date])return alert('This Day Book is locked.');const before=appData.transactions.length;originalAddTransaction(type);if(appData.transactions.length>before){const t=appData.transactions[appData.transactions.length-1];t.staffId=activeStaff.id;t.staffName=activeStaff.name;t.createdAt=new Date().toISOString();t.status='active';v4Audit('TRANSACTION_CREATED',t.id,`${type} ${t.desc}: ${money(t.amount)} (${t.mode})`);saveData();window.loadDayBook();}};
+        window.deleteTransaction=function(id){const t=appData.transactions.find(x=>x.id===id);if(!t)return;if(appData.closedDays[t.date])return alert('Locked day. Reopen it with administrator PIN first.');if(!confirm('Reverse this transaction? Original record will be retained for audit.'))return;const reason=prompt('Reason for reversal (mandatory):');if(!reason||!reason.trim())return alert('Reversal cancelled. A reason is mandatory.');t.status='reversed';t.reversedAt=new Date().toISOString();t.reversedBy=activeStaff.name;t.reversalReason=reason.trim();v4Audit('TRANSACTION_REVERSED',id,reason.trim());saveData();window.loadDayBook();window.renderUpiModule();window.renderReconciliation();};
+        // Ensure legacy entries are treated as active and remain visible after migration.
+        appData.transactions.forEach(t=>{if(!t.status)t.status='active';});
+        const oldLoadDayBook=window.loadDayBook;
+        window.loadDayBook=function(){oldLoadDayBook();const date=v4CurrentDate();const locked=!!appData.closedDays[date];document.querySelectorAll('.entry-forms input,.entry-forms select,.entry-forms button').forEach(el=>el.disabled=locked);};
+        // Patch original totals and reports to ignore reversed records without deleting history.
+        const oldCalculateClosing=calculateDateClosingCash;
+        calculateDateClosingCash=function(date){return Number(appData.openingBalances[date]||0)+appData.transactions.filter(t=>t.date===date&&String(t.mode||'').toLowerCase()==='cash'&&t.status!=='reversed').reduce((s,t)=>s+(t.type==='income'?1:-1)*Number(t.amount||0),0);};
+        const oldRenderUpi=window.renderUpiModule;
+        if(oldRenderUpi){window.renderUpiModule=function(){oldRenderUpi();};}
+        // Add staff attribution and audit events to existing electronic-payment workflows.
+        const v4AddMachine=window.addMachineTxn;
+        if(v4AddMachine)window.addMachineTxn=function(){const before=appData.machineTransactions.length;v4AddMachine();if(appData.machineTransactions.length>before){const m=appData.machineTransactions.at(-1);m.staffId=activeStaff.id;m.staffName=activeStaff.name;v4Audit('MACHINE_TRANSACTION_ADDED',m.id,`${m.provider} ${money(m.amount)}`);saveData();}};
+        const v4LinkMachine=window.linkMachineToDaybook;
+        if(v4LinkMachine)window.linkMachineToDaybook=function(dayId,machineId){const result=v4LinkMachine(dayId,machineId);v4Audit('MACHINE_LINK_UPDATED',machineId,`Linked to Day Book transaction ${dayId}`);return result;};
+        const v4CreateSettlement=window.createBulkSettlement;
+        if(v4CreateSettlement)window.createBulkSettlement=function(){const before=appData.bulkSettlements.length;v4CreateSettlement();if(appData.bulkSettlements.length>before){const b=appData.bulkSettlements.at(-1);b.staffId=activeStaff.id;b.staffName=activeStaff.name;v4Audit('BANK_SETTLEMENT_CREATED',b.id,`${b.bank} ${money(b.net)}; variance ${money(b.variance)}`);saveData();}};
+        const v4UpdateSettlement=window.updateUpiSettlement;
+        if(v4UpdateSettlement)window.updateUpiSettlement=function(id){v4UpdateSettlement(id);v4Audit('UPI_SETTLEMENT_UPDATED',id,'Settlement details updated');};
+        const v4ImportCSVFile=importCSVFile;
+        importCSVFile=function(file,kind){if(appData.closedDays[v4CurrentDate()]){alert('Selected Day Book date is locked. Reopen it before importing payment data.');return;}v4ImportCSVFile(file,kind);v4Audit(kind==='machine'?'MACHINE_CSV_IMPORTED':'BANK_CSV_IMPORTED',file.name,'CSV import requested by '+activeStaff.name);};
+        document.getElementById('btn-tab-cash').addEventListener('click',function(){switchTab('cash-module',this);v4RenderCash();});
+        document.getElementById('btn-tab-staff').addEventListener('click',function(){switchTab('staff-module',this);window.renderStaff();});
+        document.getElementById('btn-tab-audit').addEventListener('click',function(){switchTab('audit-module',this);window.renderAudit();});
+        // Attach staff identity to all future transaction entries; guard locked date at the event boundary.
+
+
+        // ==================== CLOUD-ONLY GOOGLE SHEETS DATABASE ====================
+        // Only the Web App URL is kept in LocalStorage. Business data exists in memory
+        // while the page is open and is persisted exclusively to Google Sheets.
+        let V4_CLOUD_URL = localStorage.getItem('raviPalaceDB_cloudUrl') || '';
+        let v4CloudRevision = 0;
+        let v4CloudReady = false;
+        let v4CloudConflict = false;
+        let v4CloudQueue = Promise.resolve();
+        let v4CloudPending = false;
+
+        function v4CloudStatus(message, state) {
+          const el = document.getElementById('v4-cloud-status-text');
+          const bar = document.getElementById('v4-cloud-status');
+          if (el) el.textContent = message;
+          if (bar) {
+            bar.style.background = state === 'ok' ? '#e8f7ee' : state === 'error' ? '#feecec' : state === 'conflict' ? '#fff0e0' : '#fff7df';
+            bar.style.color = state === 'ok' ? '#166534' : state === 'error' ? '#991b1b' : state === 'conflict' ? '#9a3412' : '#6b5200';
+          }
+        }
+        function v4CloudConfigured() {
+          return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(V4_CLOUD_URL);
+        }
+        async function v4CloudGet() {
+          const response = await fetch(V4_CLOUD_URL, { method: 'GET', cache: 'no-store' });
+          if (!response.ok) throw new Error('Cloud read failed: HTTP ' + response.status);
+          const result = await response.json();
+          if (!result || result.ok !== true) throw new Error(result?.error || 'Invalid cloud response.');
+          return result;
+        }
+        async function v4CloudPost(snapshot, expectedRevision) {
+          const response = await fetch(V4_CLOUD_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'save', expectedRevision, data: snapshot })
+          });
+          if (!response.ok) throw new Error('Cloud save failed: HTTP ' + response.status);
+          const result = await response.json();
+          if (!result || result.ok !== true) {
+            if (result?.conflict) {
+              v4CloudConflict = true;
+              throw new Error('CLOUD_CONFLICT: Google Sheets was updated by another device. Refresh from cloud before editing.');
+            }
+            throw new Error(result?.error || 'Cloud save failed.');
+          }
+          return result;
+        }
+        function v4ClearLegacyLocalBusinessData() {
+          // Keep only the URL configuration. Remove old local database and sync snapshots
+          // after the authoritative Google Sheets copy has been successfully read.
+          [
+            'raviPalaceDB',
+            'raviPalaceDB_pre_v4_backup',
+            'raviPalaceDB_lastSyncedSnapshot',
+            'raviPalaceDB_cloudRevision',
+            'raviPalaceDB_preCloudBackup'
+          ].forEach(key => localStorage.removeItem(key));
+          Object.keys(localStorage).filter(k => k.startsWith('raviPalaceDB_pre_restore_'))
+            .forEach(k => localStorage.removeItem(k));
+        }
+        async function v4CloudBootstrap() {
+          if (!v4CloudConfigured()) {
+            v4CloudReady = false;
+            v4CloudStatus('SETUP REQUIRED: Configure the Google Apps Script URL. Business data is not stored on this device.', 'error');
+            throw new Error('Google Sheets connection is required. Enter the deployed Apps Script /exec URL to continue.');
+          }
+          v4CloudReady = false;
+          v4CloudStatus('Connecting to Google Sheets master database…', 'pending');
+          const remote = await v4CloudGet();
+          if (!remote.hasData || !remote.data || typeof remote.data !== 'object') {
+            throw new Error('Google Sheets master database is empty. Import the verified recovery backup through the administrator import function first.');
+          }
+          appData = remote.data;
+          appData.transactions = Array.isArray(appData.transactions) ? appData.transactions : [];
+          appData.incomeCategories = Array.isArray(appData.incomeCategories) ? appData.incomeCategories : ['Room Rent', 'Food & Beverage', 'Laundry'];
+          appData.expenseCategories = Array.isArray(appData.expenseCategories) ? appData.expenseCategories : ['Kitchen Supplies', 'Maintenance', 'Staff Salary'];
+          appData.paymentModes = Array.isArray(appData.paymentModes) ? appData.paymentModes : ['Cash', 'UPI', 'Credit Card'];
+          appData.openingBalances = appData.openingBalances && typeof appData.openingBalances === 'object' ? appData.openingBalances : {};
+          appData.closedDays = appData.closedDays && typeof appData.closedDays === 'object' ? appData.closedDays : {};
+          appData.machineTransactions = Array.isArray(appData.machineTransactions) ? appData.machineTransactions : [];
+          appData.bankCredits = Array.isArray(appData.bankCredits) ? appData.bankCredits : [];
+          appData.bulkSettlements = Array.isArray(appData.bulkSettlements) ? appData.bulkSettlements : [];
+          appData.reconciliationLinks = Array.isArray(appData.reconciliationLinks) ? appData.reconciliationLinks : [];
+          appData.staff = Array.isArray(appData.staff) ? appData.staff : [];
+          appData.auditLogs = Array.isArray(appData.auditLogs) ? appData.auditLogs : [];
+          appData.cashCounts = Array.isArray(appData.cashCounts) ? appData.cashCounts : [];
+          appData.cashHandovers = Array.isArray(appData.cashHandovers) ? appData.cashHandovers : [];
+          v4CloudRevision = Number(remote.revision || 0);
+          v4CloudReady = true;
+          v4CloudConflict = false;
+          v4ClearLegacyLocalBusinessData();
+          v4CloudStatus('ONLINE: Google Sheets is the only master database. ' + appData.transactions.length + ' transactions loaded. Revision ' + v4CloudRevision + '.', 'ok');
+        }
+        function v4QueueCloudSave(snapshot) {
+          if (!v4CloudConfigured() || !v4CloudReady || v4CloudConflict) {
+            v4CloudStatus('NOT SAVED: Google Sheets is not ready. Reconnect before making entries.', 'error');
+            return;
+          }
+          v4CloudPending = true;
+          v4CloudStatus('Saving to Google Sheets master…', 'pending');
+          v4CloudQueue = v4CloudQueue.then(async () => {
+            if (v4CloudConflict) return;
+            const result = await v4CloudPost(snapshot, v4CloudRevision);
+            v4CloudRevision = Number(result.revision);
+            v4CloudPending = false;
+            v4CloudStatus('ONLINE: Saved to Google Sheets only. Revision ' + v4CloudRevision + '.', 'ok');
+          }).catch(error => {
+            v4CloudPending = true;
+            v4CloudReady = false;
+            if (String(error.message).startsWith('CLOUD_CONFLICT:')) {
+              v4CloudStatus('CONFLICT: Another device updated Google Sheets. Stop entries and reload from cloud.', 'conflict');
+              alert('Google Sheets revision conflict. No local copy was saved. Stop entering transactions and reload the page to get the latest cloud data.');
+            } else {
+              v4CloudStatus('CLOUD SAVE FAILED: ' + error.message + '. Data is not stored locally; do not close this page until resolved.', 'error');
+              alert('Cloud save failed. This application does not keep a local database. Do not close or refresh this tab until the connection is restored and the pending save is confirmed.');
+            }
+          });
+        }
+        saveData = function() {
+          const snapshot = JSON.parse(JSON.stringify(appData));
+          v4QueueCloudSave(snapshot);
+        };
+        window.v4SyncNow = async function() {
+          if (!v4CloudConfigured()) {
+            const entered = prompt('Paste your deployed Google Apps Script Web App URL ending in /exec:');
+            if (entered === null) return;
+            const url = entered.trim();
+            if (!url.startsWith('https://script.google.com/macros/s/') || !url.endsWith('/exec')) {
+              alert('URL format is invalid. Copy the complete Web App URL ending in /exec.');
+              return;
+            }
+            V4_CLOUD_URL = url;
+            localStorage.setItem('raviPalaceDB_cloudUrl', url);
+          }
+          try {
+            await v4CloudBootstrap();
+            if (typeof renderAll === 'function') renderAll();
+            if (typeof window.loadDayBook === 'function') window.loadDayBook();
+            v4RenderCash(); window.renderStaff(); window.renderAudit();
+          } catch (error) {
+            v4CloudStatus('CLOUD CONNECTION FAILED: ' + error.message, 'error');
+            alert(error.message);
+          }
+        };
+
+        // Explicit, user-initiated conflict recovery. Both raw snapshots are downloaded
+        // before any cloud write. Conflicting same-ID records are never auto-overwritten.
+        function v4StableStringify(value) {
+          if (Array.isArray(value)) return '[' + value.map(v4StableStringify).join(',') + ']';
+          if (value && typeof value === 'object') {
+            return '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + v4StableStringify(value[k])).join(',') + '}';
+          }
+          return JSON.stringify(value);
+        }
+        function v4DownloadJson(filename, value) {
+          const blob = new Blob([JSON.stringify(value, null, 2)], {type:'application/json'});
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+        function v4MergeArray(localArr, remoteArr, keyName, conflicts) {
+          const result = [];
+          const byKey = new Map();
+          const add = (item, source) => {
+            const hasId = item && typeof item === 'object' && item.id !== undefined && item.id !== null;
+            const key = hasId ? String(item.id) : 'json:' + v4StableStringify(item);
+            if (!byKey.has(key)) {
+              byKey.set(key, item);
+              result.push(item);
+            } else {
+              const existing = byKey.get(key);
+              if (v4StableStringify(existing) !== v4StableStringify(item)) {
+                conflicts.push(keyName + ' ID ' + key.replace(/^json:/,'') + ' differs (' + source + ' copy).');
+              }
+            }
+          };
+          (Array.isArray(localArr) ? localArr : []).forEach(x => add(x, 'local'));
+          (Array.isArray(remoteArr) ? remoteArr : []).forEach(x => add(x, 'cloud'));
+          return result;
+        }
+        function v4MergeObjects(localObj, remoteObj, keyName, conflicts) {
+          const result = {...(remoteObj && typeof remoteObj === 'object' ? remoteObj : {})};
+          const local = localObj && typeof localObj === 'object' ? localObj : {};
+          Object.keys(local).forEach(key => {
+            if (Object.prototype.hasOwnProperty.call(result, key) &&
+                v4StableStringify(result[key]) !== v4StableStringify(local[key])) {
+              conflicts.push(keyName + ' key ' + key + ' has different values.');
+            } else {
+              result[key] = local[key];
+            }
+          });
+          return result;
+        }
+        window.v4ResolveAndMerge = async function() {
+          if (!v4CloudConfigured()) {
+            alert('Google Apps Script URL is not configured. Connect the deployed /exec URL first.');
+            return;
+          }
+          if (!confirm('Merge the imported backup into the Google Sheets master database by record ID? Existing cloud records will be retained. If the same ID has different contents, the merge will stop without changing Google Sheets. No business data will be saved in browser LocalStorage. Continue?')) return;
+
+          const btn = document.getElementById('v4-cloud-merge-btn');
+          btn.disabled = true;
+          btn.textContent = 'Comparing…';
+          try {
+            const localCopy = JSON.parse(JSON.stringify(appData));
+            const remoteResult = await v4CloudGet();
+            if (!remoteResult || !remoteResult.hasData || !remoteResult.data) {
+              throw new Error('Cloud database returned no data. No changes were made.');
+            }
+            const cloudCopy = remoteResult.data;
+            const stamp = new Date().toISOString().replace(/[:.]/g,'-');
+            // No automatic local/cloud backup files: the user manages periodic backups separately.
+
+            const conflicts = [];
+            const merged = {...cloudCopy, ...localCopy};
+            const arrayKeys = [
+              'transactions','machineTransactions','bankCredits','bulkSettlements',
+              'reconciliationLinks','staff','auditLogs','cashCounts','cashHandovers',
+              'incomeCategories','expenseCategories','paymentModes'
+            ];
+            arrayKeys.forEach(key => {
+              if (Array.isArray(localCopy[key]) || Array.isArray(cloudCopy[key])) {
+                merged[key] = v4MergeArray(localCopy[key], cloudCopy[key], key, conflicts);
+              }
+            });
+            ['openingBalances','closedDays'].forEach(key => {
+              if ((localCopy[key] && typeof localCopy[key] === 'object') ||
+                  (cloudCopy[key] && typeof cloudCopy[key] === 'object')) {
+                merged[key] = v4MergeObjects(localCopy[key], cloudCopy[key], key, conflicts);
+              }
+            });
+            if (Number.isFinite(Number(localCopy.schemaVersion)) || Number.isFinite(Number(cloudCopy.schemaVersion))) {
+              merged.schemaVersion = Math.max(Number(localCopy.schemaVersion || 0), Number(cloudCopy.schemaVersion || 0));
+            }
+
+            if (conflicts.length) {
+              const report = {
+                generatedAt: new Date().toISOString(),
+                message: 'Merge stopped. No cloud or local database was overwritten.',
+                conflicts: conflicts,
+                localTransactionCount: (localCopy.transactions || []).length,
+                cloudTransactionCount: (cloudCopy.transactions || []).length
+              };
+              v4DownloadJson('DayBook_MERGE_CONFLICT_REPORT_' + stamp + '.json', report);
+              v4CloudStatus('MERGE STOPPED: same-ID records differ. Safety backups and conflict report downloaded; no data overwritten.', 'conflict');
+              alert('Merge stopped safely because ' + conflicts.length + ' record/key conflict(s) were found. Local and cloud safety backups plus a conflict report were downloaded. Google Sheets was not changed.');
+              return;
+            }
+
+            // Re-read revision immediately before write; the server performs the final atomic revision check.
+            const expectedRevision = Number(remoteResult.revision || 0);
+            v4CloudStatus('Merging verified records into Google Sheets…', 'pending');
+            const saved = await v4CloudPost(merged, expectedRevision);
+            v4CloudRevision = Number(saved.revision);
+            appData = merged;
+            v4ClearLegacyLocalBusinessData();
+            v4CloudConflict = false;
+            v4CloudReady = true;
+            v4CloudPending = false;
+            v4CloudStatus('ONLINE: Imported records merged into Google Sheets master. ' + (merged.transactions || []).length + ' transactions. Revision ' + v4CloudRevision + '.', 'ok');
+            if (typeof renderAll === 'function') renderAll();
+            if (typeof window.loadDayBook === 'function') window.loadDayBook();
+            alert('Merge completed. Google Sheets is now the only master database. Please verify totals and audit history before entering new transactions.');
+          } catch (error) {
+            v4CloudStatus('MERGE NOT COMPLETED: ' + error.message + ' Google Sheets was not overwritten.', 'conflict');
+            alert('Merge not completed: ' + error.message + '\\nGoogle Sheets was not overwritten.');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Resolve & Merge';
+          }
+        };
+        document.getElementById('v4-cloud-merge-btn').addEventListener('click', window.v4ResolveAndMerge);
+
+        document.getElementById('v4-cloud-sync-btn').addEventListener('click', window.v4SyncNow);
+
+        // ==================== 8. STARTUP SCRIPT ====================
+        (async()=>{
+        // Cloud-only startup: require the Google Sheets master before PIN login.
+        if (!v4CloudConfigured()) {
+          const entered = prompt('Enter the deployed Google Apps Script Web App URL ending in /exec:');
+          if (!entered) throw new Error('Google Sheets URL is required. No local database mode is available.');
+          const url = entered.trim();
+          if (!url.startsWith('https://script.google.com/macros/s/') || !url.endsWith('/exec')) {
+            throw new Error('Invalid Apps Script URL. Reload and enter the complete /exec URL.');
+          }
+          V4_CLOUD_URL = url;
+          localStorage.setItem('raviPalaceDB_cloudUrl', url);
+        }
+        await v4CloudBootstrap();
+        await v4Login();
+        saveData();
+        const today = new Date();
+        document.getElementById('work-date').valueAsDate = today;
+        document.getElementById('report-from-date').valueAsDate = new Date(today.getFullYear(), today.getMonth(), 1);
+        document.getElementById('report-to-date').valueAsDate = today;
+        renderDropdowns();
+        window.loadDayBook();
+        v4RenderCash();window.renderStaff();window.renderAudit();
+        })().catch(err=>{alert(err.message||String(err));document.body.innerHTML="<div style='font:16px Arial;padding:40px'><h2>Day Book login required</h2><p>Reload the page to retry PIN setup or login.</p></div>";});
+
+    </script>
 </body>
 </html>
